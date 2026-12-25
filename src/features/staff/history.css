@@ -1,0 +1,313 @@
+@media screen {
+  .staff-shell .history-heading p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: var(--text-control);
+  }
+  .history-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 12px;
+  }
+  .history-tools .visit-search {
+    max-width: none;
+  }
+  .history-ranges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    background: #ececf0;
+    padding: 3px;
+    border-radius: var(--radius);
+  }
+  .history-ranges button {
+    flex: 1 0 auto;
+    min-height: 44px;
+    padding: 8px 14px;
+    font-weight: 500;
+    font-size: var(--text-label);
+    background: transparent;
+    color: var(--copy);
+    border-radius: 9px;
+  }
+  .history-ranges [aria-pressed="true"] {
+    background: white;
+    color: var(--ink);
+    box-shadow: 0 1px 3px #00071020;
+    font-weight: 600;
+  }
+  .history-tools .visit-search input {
+    height: 100%;
+  }
+  .applied-filters {
+    grid-column: 1 / -1;
+  }
+  .applied-filters button {
+    font-size: var(--text-label);
+    padding: 8px 12px;
+  }
+  .history-summary {
+    margin-bottom: -6px;
+  }
+  .history-summary button {
+    font-size: var(--text-label);
+  }
+  .staff-empty button {
+    margin-top: 20px;
+  }
+  .history-filters .actions {
+    margin-top: 4px;
+  }
+  .history-filters .actions button:last-child {
+    flex: auto;
+  }
+  .history-filters input[type="date"] {
+    padding-inline: 10px;
+  }
+  .history-list :where(.history-extra, svg) {
+    display: none;
+  }
+  .history-detail .detail-visitor {
+    gap: 4px;
+  }
+  .detail-visitor h3 {
+    font-size: var(--text-section);
+  }
+  .history-detail .event-row small {
+    font-variant-numeric: tabular-nums;
+  }
+  .history-detail .event-row p {
+    font-size: var(--text-control);
+  }
+  .history-list {
+    background: white;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .history-list table {
+    font-size: var(--text-label);
+    white-space: normal;
+    table-layout: fixed;
+  }
+  .history-list th {
+    background: white;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .history-list th:first-child {
+    width: 26%;
+  }
+  .history-list button {
+    overflow-wrap: anywhere;
+    font-size: var(--text-control);
+    padding: 0;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--mist);
+    max-width: 100%;
+  }
+  .history-list td {
+    font-variant-numeric: tabular-nums;
+    color: var(--copy);
+  }
+  .history-list tr:hover td {
+    background: #fafafc;
+  }
+  .history-list button:hover {
+    text-decoration-color: black;
+  }
+  .history-detail .durations {
+    font-size: var(--text-label);
+    gap: 28px;
+    border-block: 1px solid var(--line);
+    padding-block: 16px;
+  }
+  .history-detail .event-row {
+    display: grid;
+    gap: 6px;
+    padding-left: 16px;
+    border-left: 2px solid var(--line);
+  }
+  .event-row strong {
+    font-size: var(--text-control);
+    font-weight: 600;
+  }
+  .event-row strong span {
+    display: inline-block;
+  }
+  .event-row strong span:first-letter {
+    text-transform: uppercase;
+  }
+  .history-detail form {
+    max-width: 560px;
+    align-items: start;
+  }
+  .history-detail label {
+    width: 100%;
+  }
+  .history-detail textarea {
+    resize: vertical;
+  }
+
+  @media (max-width: 54rem) {
+    .history-tools {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px 10px;
+    }
+    .history-ranges {
+      grid-column: 1/-1;
+    }
+    .history-ranges button {
+      padding-inline: 6px;
+    }
+    .history-tools .open-filters {
+      font-size: var(--text-label);
+      padding: 10px 12px;
+      gap: 7px;
+    }
+    .history-tools .visit-search input {
+      padding-right: 8px;
+    }
+  }
+  @media (max-width: 45rem) {
+    .history-list {
+      container: records / inline-size;
+      border: 0;
+      background: none;
+      overflow: visible;
+    }
+    .history-list table,
+    .history-list tbody {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .history-list thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .history-list tr {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "name outcome" "purpose purpose" "arrival reference";
+      align-items: center;
+      gap: 0 8px;
+      padding: 7px 16px 16px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    .history-list td {
+      border: 0;
+      padding: 0;
+      min-width: 0;
+      font-variant-numeric: normal;
+    }
+    .history-list tr:hover td {
+      background: none;
+    }
+    .history-list tr:active {
+      background: #fafafa;
+    }
+    .history-list td:first-child {
+      grid-area: name;
+    }
+    .history-list button {
+      display: block;
+      /* A filter would make the button the containing block of its full-row hit area. */
+      filter: none;
+      min-height: 44px;
+      font-size: var(--text-lead);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      text-decoration: none;
+      text-wrap: pretty;
+      border: 0;
+    }
+    .history-list button::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+    }
+    .history-list button:focus-visible {
+      outline: none;
+    }
+    .history-list button:focus-visible::after {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+    .history-list .visit-arrow {
+      pointer-events: none;
+      display: block;
+      position: absolute;
+      top: 20px;
+      right: 12px;
+      color: var(--muted);
+    }
+    .history-list .visit-outcome {
+      grid-area: outcome;
+      justify-self: end;
+      padding-right: 21px;
+    }
+    .history-list .visit-purpose {
+      grid-area: purpose;
+      font-size: var(--text-control);
+      padding-bottom: 14px;
+    }
+    .history-list .history-extra {
+      display: inline;
+    }
+    .history-list .visit-arrival,
+    .history-list .visit-ref {
+      font-size: var(--text-label);
+      color: var(--muted);
+    }
+    .history-list .visit-arrival {
+      grid-area: arrival;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-list .visit-arrival svg {
+      display: block;
+      flex: none;
+    }
+    .history-list .visit-ref {
+      grid-area: reference;
+      justify-self: end;
+    }
+    .history-detail .durations {
+      gap: 12px 20px;
+    }
+    .history-detail form button {
+      width: 100%;
+    }
+    .history-summary button {
+      padding-inline: 12px;
+    }
+  }
+  @container records (max-width: 20rem) {
+    .history-list tr {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "name" "purpose" "outcome" "arrival" "reference";
+    }
+    .history-list td:first-child {
+      padding-right: 22px;
+    }
+    .history-list .visit-outcome {
+      justify-self: start;
+      margin-bottom: 12px;
+    }
+    .history-list .visit-ref {
+      justify-self: start;
+      margin-top: 4px;
+    }
+  }
+}

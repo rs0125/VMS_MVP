@@ -1,0 +1,87 @@
+.visitor {
+  width: min(490px, calc(100% - 40px));
+  margin: clamp(26px, 5vh, 60px) auto;
+}
+@media (min-width: 520px) {
+  .arrival-loading .skeleton-line + .skeleton-line {
+    display: none;
+  }
+}
+.visitor .brand {
+  align-self: start;
+  margin-bottom: 14px;
+}
+.gate-place {
+  color: var(--muted);
+  font-size: var(--text-control);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.receipt {
+  text-align: center;
+  align-items: center;
+  padding: clamp(24px, 6vw, 48px) 20px;
+  gap: 16px;
+}
+.receipt .reference .skeleton-line {
+  margin-inline: auto;
+}
+.receipt > svg,
+.receipt > .circle {
+  color: var(--ember);
+  margin-top: 14px;
+}
+.receipt .notice {
+  max-width: 100%;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: var(--text-lead);
+}
+.receipt p {
+  font-size: var(--text-body);
+}
+.visitor > p:not(.notice, .warning) {
+  font-size: var(--text-control);
+  color: var(--muted);
+}
+.receipt .reference {
+  border-top: 1px solid var(--line);
+  width: 100%;
+  padding-top: 20px;
+  margin-top: 6px;
+}
+.visitor .row .secondary {
+  font-size: var(--text-label);
+}
+@media (max-width: 600px) {
+  .visitor {
+    width: min(490px, calc(100% - 32px));
+    margin-block: 14px calc(24px + env(safe-area-inset-bottom));
+    gap: 16px;
+  }
+  .visitor .brand {
+    margin-bottom: 0;
+  }
+  .visitor :is(form, .arrival-loading) {
+    gap: 14px;
+  }
+  .visitor .row {
+    gap: 8px;
+  }
+  .visitor .row .secondary {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+  .visitor .row small {
+    flex: auto;
+  }
+}
+.request-again {
+  gap: 18px;
+  width: 100%;
+}
+.request-again button {
+  min-height: 48px;
+}

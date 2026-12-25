@@ -1,0 +1,348 @@
+@media screen {
+  .settings-links {
+    gap: 16px;
+    font-size: var(--text-label);
+  }
+  .settings-links a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 500;
+    text-decoration-color: var(--mist);
+    text-underline-offset: 4px;
+  }
+  .settings-links a:hover {
+    text-decoration-color: var(--ink);
+  }
+  .settings-links .setting-icon,
+  .settings-links small,
+  .settings-links a > svg,
+  .settings-detail-title {
+    display: none;
+  }
+  .settings-pane {
+    scroll-margin-top: 12px;
+  }
+  #gate-sign .actions a {
+    min-height: 44px;
+  }
+  .settings-pane :is(.team-invite, .team-list, .replace-code) h2,
+  #retention legend {
+    font-size: var(--text-title);
+    letter-spacing: -0.025em;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .settings-pane :is(.team-invite, .replace-code, form) p:not(.error) {
+    color: var(--muted);
+    font-size: var(--text-control);
+  }
+  .settings-pane .replace-code,
+  .team-invite {
+    gap: 12px;
+  }
+  .team-invite .notice {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+  }
+  .team-list h2 {
+    margin-bottom: 12px;
+  }
+  .team-list summary,
+  .team-owner {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 12px;
+    min-height: 56px;
+    border-top: 1px solid var(--line);
+  }
+  .team-list summary::-webkit-details-marker {
+    display: none;
+  }
+  .team-list summary svg {
+    flex: none;
+    color: var(--muted);
+  }
+  .team-list details[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .team-list .actions {
+    padding-bottom: 14px;
+  }
+  .team-person {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .team-person b {
+    font-size: var(--text-control);
+    font-weight: 500;
+  }
+  .team-person small {
+    text-transform: capitalize;
+    font-weight: 400;
+  }
+  #retention fieldset {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+    margin: 0;
+  }
+  #retention legend {
+    padding: 0;
+    margin-bottom: 12px;
+  }
+  #retention label {
+    display: flex;
+    min-height: 54px;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--text-body);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  #retention input {
+    width: 20px;
+    height: 20px;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    accent-color: var(--action);
+  }
+  #retention small {
+    margin-left: auto;
+    font-weight: 400;
+  }
+  #account {
+    gap: 0;
+  }
+  #account > div {
+    margin-block: 12px 18px;
+  }
+  #account a {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: var(--text-control);
+    min-height: 56px;
+    padding-block: 12px;
+    border-top: 1px solid var(--line);
+  }
+  #account svg {
+    flex: none;
+  }
+  #account a svg:last-child {
+    margin-left: auto;
+    color: var(--muted);
+  }
+}
+@media screen and (min-width: 721px) {
+  #retention form {
+    align-items: start;
+  }
+  #retention fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+  }
+  #retention legend {
+    font-size: var(--text-control);
+    margin-bottom: 4px;
+  }
+  #retention label {
+    border: 0;
+  }
+  #team .team-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+}
+@media screen and (max-width: 720px) {
+  .settings-page {
+    gap: 16px;
+  }
+  .settings-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .settings-links {
+    display: grid;
+    gap: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-links a {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 14px;
+    position: relative;
+    text-decoration: none;
+    background: white;
+    min-height: 80px;
+    padding: 16px;
+    border-inline: 1px solid var(--line);
+    font-size: var(--text-body);
+    font-weight: 600;
+  }
+  .settings-links a:first-child,
+  .settings-links a:nth-child(4) {
+    border-top: 1px solid var(--line);
+    border-radius: 15px 15px 0 0;
+  }
+  .settings-links a:nth-child(3),
+  .settings-links a:last-child {
+    border-bottom: 1px solid var(--line);
+    border-radius: 0 0 15px 15px;
+  }
+  .settings-links a:nth-child(4) {
+    margin-top: 18px;
+  }
+  .settings-links a:not(:first-child, :nth-child(4))::before {
+    position: absolute;
+    content: "";
+    inset: 0 0 auto 70px;
+    height: 1px;
+    background: var(--line);
+  }
+  .settings-links a:focus-visible {
+    z-index: 1;
+  }
+  .settings-links a:active {
+    background: var(--wash);
+  }
+  .settings-links .setting-icon {
+    display: grid;
+    place-items: center;
+    color: var(--copy);
+    height: 40px;
+    border-radius: 12px;
+    background: var(--wash);
+  }
+  .settings-links a[href="#gate-sign"] .setting-icon {
+    background: #fff1e9;
+    color: var(--action);
+  }
+  .settings-links small {
+    display: block;
+    margin-top: 3px;
+    font-weight: 400;
+  }
+  .settings-links :is([href="#property"], [href="#account"]) small {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .settings-links a > svg {
+    display: block;
+    color: var(--muted);
+  }
+  .settings-page[data-section] .settings-overview,
+  .settings-pane,
+  .settings-pane > h2 {
+    display: none;
+  }
+  .settings-property {
+    display: contents;
+  }
+  .settings-page[data-section="property"] #property,
+  .settings-page[data-section="gate-sign"] #gate-sign,
+  .settings-page[data-section="team"] #team,
+  .settings-page[data-section="retention"] #retention,
+  .settings-page[data-section="account"] #account {
+    display: flex;
+  }
+  .settings-detail-title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: -8px;
+  }
+  .settings-detail-title h1 {
+    font-size: 1.625rem;
+    outline: none;
+  }
+  .settings-detail-title button {
+    flex: none;
+    width: 44px;
+  }
+  #property .property-form {
+    gap: 12px;
+    align-items: end;
+  }
+  #property .property-form :is(input, textarea, select) {
+    margin-top: 4px;
+  }
+  #property .property-form textarea {
+    min-height: 72px;
+  }
+  #team {
+    gap: 14px;
+  }
+  #team .actions > button {
+    flex: 1 1 auto;
+  }
+  #team form {
+    gap: 14px;
+  }
+  #team form label {
+    flex-basis: 100%;
+  }
+  #account > div {
+    margin-top: 0;
+  }
+  #account a:last-child {
+    padding-bottom: 0;
+  }
+  #gate-sign .sign {
+    gap: 8px;
+  }
+  #gate-sign .sign strong {
+    font-size: var(--text-control);
+    font-weight: 500;
+  }
+  #gate-sign .sign small {
+    user-select: all;
+    font-size: var(--text-caption);
+  }
+  #gate-sign .sign canvas {
+    width: min(100%, clamp(198px, 29svh, 240px)) !important;
+  }
+  #gate-sign .actions {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #gate-sign .actions a {
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius);
+    border: 1px solid var(--mist);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  #gate-sign .actions > * {
+    font-size: var(--text-label);
+    padding-inline: 6px;
+  }
+  #gate-sign .actions [role="status"] {
+    grid-column: 1/-1;
+  }
+}
+@media screen and (max-width: 370px) {
+  .settings-links a {
+    padding-inline: 12px;
+    gap: 10px;
+  }
+  .settings-links a::before {
+    left: 62px;
+  }
+}

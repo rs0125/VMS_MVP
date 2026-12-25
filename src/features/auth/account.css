@@ -1,0 +1,98 @@
+.account-layout {
+  min-height: 88svh;
+  padding: clamp(40px, 6vw, 80px) 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6%;
+}
+.account-body {
+  width: min(100%, 400px);
+  justify-self: center;
+}
+.account-body .brand {
+  margin-bottom: clamp(42px, 6vw, 76px);
+}
+.account-layout > img {
+  width: 100%;
+  height: auto;
+}
+.account-body .stack {
+  gap: 22px;
+}
+.account-body .password-field small {
+  display: block;
+  margin-top: 6px;
+  font-weight: 400;
+}
+.account-body input {
+  margin-top: 8px;
+  min-height: 48px;
+}
+.account-body .password-field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0 8px;
+}
+.password-field :is(input, small) {
+  grid-column: 1/-1;
+}
+.password-field > a {
+  font-weight: 500;
+  font-size: var(--text-label);
+}
+.account-body form > button {
+  min-height: 50px;
+}
+.account-body .account-links {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-control);
+}
+.account-links a {
+  font-weight: 500;
+}
+.account-links a + a {
+  margin-left: 18px;
+}
+@media (max-width: 800px) {
+  .account-layout {
+    display: block;
+    min-height: 0;
+  }
+  .account-body {
+    margin-inline: auto;
+  }
+  .account-layout > img {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .account-layout {
+    padding-block: 20px;
+  }
+  .account-body .brand {
+    margin-bottom: 28px;
+  }
+  .account-body .stack {
+    gap: 18px;
+  }
+  .account-body .account-links {
+    padding-top: 12px;
+  }
+  .account-links a,
+  .password-field > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .password-field > a {
+    margin-block: -11px -5px;
+  }
+}
+@media (min-width: 390px) {
+  .invite-description .skeleton-line:last-child {
+    display: none;
+  }
+}

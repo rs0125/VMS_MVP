@@ -1,0 +1,54 @@
+.queue-loading .actions .skeleton,
+.pass-loading .actions .skeleton {
+  flex: 0 1 auto;
+}
+.staff-shell .pass-loading {
+  gap: 12px;
+}
+.pass-loading > :first-child {
+  display: grid;
+  gap: 6px;
+}
+.person-loading {
+  display: grid;
+  gap: 2px;
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
+}
+@media screen and (max-width: 720px) {
+  .queue-loading .actions,
+  .pass-loading .actions {
+    flex-wrap: nowrap;
+  }
+  .queue-loading .actions .skeleton,
+  .pass-loading .actions .skeleton {
+    flex-grow: 1;
+  }
+}
+@media screen and (max-width: 370px) {
+  .queue-loading .actions:has(:nth-child(3)) {
+    flex-wrap: wrap;
+  }
+  .queue-loading .actions :first-child:nth-last-child(3) {
+    flex-basis: 100%;
+  }
+}
+.pass-name > :last-child {
+  display: none;
+}
+@media screen and (max-width: 340px) {
+  .pass-name > :last-child {
+    display: flex;
+  }
+  .pass-name > :first-child {
+    max-width: 122px;
+  }
+}
+@media screen and (min-width: 721px) {
+  .person-loading {
+    display: flex;
+    gap: 12px;
+    min-height: 56px;
+    align-items: center;
+  }
+}

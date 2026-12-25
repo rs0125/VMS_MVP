@@ -1,0 +1,21 @@
+.staff-bar .account-placeholder {
+  margin-left: auto;
+  margin-right: 9px;
+}
+.staff-bar .skeleton-dock > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.staff-bar .skeleton-dock > span > :first-child {
+  border-radius: 6px;
+}
+@media screen and (max-width: 720px) {
+  .staff-bar .skeleton-dock > span {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 4.25rem;
+    gap: 7px;
+  }
+}
