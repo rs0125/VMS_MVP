@@ -110,7 +110,13 @@ export function QueueTools({
         id="queue-connection"
         className={"live-row" + (live === false && !stale && updated ? " polling" : "")}
       >
-        {stale ? "Disconnected" : live ? "Live updates" : "Checking for updates every 15 seconds"}
+        {stale
+          ? "Disconnected"
+          : live
+            ? "Live updates"
+            : live === false
+              ? "Checking for updates every 4 seconds"
+              : "Connecting…"}
         {updated && <span> · Last updated {updated.toLocaleTimeString()}</span>}
       </small>
       <div className="row queue-tools">

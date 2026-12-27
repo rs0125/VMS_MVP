@@ -55,10 +55,12 @@ export async function POST(request: Request, { params }: RouteContext<"/api/[op]
         {},
       );
       if (!session.workspace) throw new ApiError("Access removed.", 403);
+      // WAG uses polling to avoid changes to shared Realtime policies.
+      if (process.env.VMS_DATABASE_URL) return json(null);
       return json({
         ...connection(),
         token: await accessToken(),
-        topic: "gate:" + session.workspace.channel_id,
+        topic: "VMS_MVP:" + session.workspace.channel_id,
       });
     }
     if (op === "gate") return json(await rpc("public", op, { code: gateCode.parse(d.code) }));

@@ -23,8 +23,9 @@ export function subscribe(changed: () => void, connected: (value: boolean) => vo
   };
   async function open() {
     try {
-      const channel = await api<Channel>("realtime");
+      const channel = await api<Channel | null>("realtime");
       if (disposed) return;
+      if (!channel) return connected(false);
       const url = new URL(channel.url + "/realtime/v1/websocket");
       url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
       url.searchParams.set("apikey", channel.key);

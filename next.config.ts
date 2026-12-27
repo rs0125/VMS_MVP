@@ -1,4 +1,10 @@
 import type { NextConfig } from "next";
+import { vercelOrigin } from "./src/server/wag-config.mjs";
+
+if (process.env.VERCEL === "1" && process.env.VERCEL_ENV !== "development") {
+  process.env.NEXT_PUBLIC_SITE_ORIGIN = vercelOrigin(process.env);
+}
+
 const config: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,

@@ -4,7 +4,7 @@ vi.mock("@/features/api", () => ({
   api: async () => ({
     key: "anon",
     token: "user",
-    topic: "gate:example",
+    topic: "VMS_MVP:example",
     url: "https://test.example",
   }),
 }));
@@ -37,13 +37,13 @@ it("joins a private workspace, ignores unrelated broadcasts and reconnects after
     socket.onopen();
     const frame = JSON.parse(socket.send.mock.calls[0][0]);
     expect(frame).toMatchObject({
-      topic: "realtime:gate:example",
+      topic: "realtime:VMS_MVP:example",
       event: "phx_join",
       payload: { access_token: "user", config: { private: true } },
     });
     socket.receive({ ...frame, event: "phx_reply", payload: { status: "ok" } });
     expect(online).toHaveBeenCalledWith(true);
-    socket.receive({ topic: "realtime:gate:other", event: "broadcast" });
+    socket.receive({ topic: "realtime:VMS_MVP:other", event: "broadcast" });
     expect(refetch).toHaveBeenCalledTimes(1);
     socket.receive({ topic: frame.topic, event: "broadcast", payload: {} });
     expect(refetch).toHaveBeenCalledTimes(2);

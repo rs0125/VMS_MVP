@@ -28,7 +28,7 @@ it("provisions local staff and synthetic visits with the real setup and visit fu
         return Response.json({ access_token: String(index) });
       }
       const index = Number(headers.get("authorization")?.slice(7));
-      return Response.json(await call(index, path.split("/rpc/gate_")[1], op, d));
+      return Response.json(await call(index, path.split("/rpc/vms_mvp_")[1], op, d));
     });
     await import("../../supabase/seed.mjs");
     expect(identities.size).toBe(3);

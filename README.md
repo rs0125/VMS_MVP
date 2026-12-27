@@ -2,6 +2,8 @@
 
 A mobile-first pilot for one staffed gate per workspace. Visitors request entry from a QR sign. A manager can approve a request and send directions. Only a separately recorded entry counts toward occupancy. The [PRD](Gate-Register-PRD.md) describes the workflow and release checks.
 
+**Hosting on the WAG database** — follow the [Vercel deployment guide](docs/vercel.md). It uses a private schema, a dedicated database login and a separate Supabase Auth project. The local commands below are for a disposable development stack only.
+
 ## Quick start
 
 Use Node.js 22.13 or later and npm. The homepage and its interactive delivery example run without a database.
@@ -24,7 +26,7 @@ Open [localhost on port 3000](http://localhost:3000). Select **See a sample visi
    ```
 
 2. Fill in the local API URL, JWT `anon` key and JWT `service_role` key from the local stack in `.env.local`. The checked-in config points at port 54321. The application uses the project's Auth and PostgREST HTTP endpoints and the Realtime WebSocket protocol. The server keeps the service role key private. Use the same origin in the browser and `NEXT_PUBLIC_SITE_ORIGIN`. Localhost and 127.0.0.1 are different origins.
-3. Apply migrations to an existing local database with `supabase migration up --local`. For a disposable empty rebuild, `supabase db reset --local` **erases local data** and reapplies the migrations. The seed command is separate.
+3. The SQL is a fresh baseline for the private `vms_mvp` schema. It does not import older `gate` data. Use a new local stack for this version. The seed command is separate.
 4. Restart `npm run dev`. For a fresh owner, sign up, open the confirmation message in the local mail viewer printed by `supabase status`, and continue verification. Complete setup and choose the property's time zone. A setup draft survives a reload in the same tab.
 5. Optionally run `npm run seed` to provision synthetic local identities, one example property and visits in four states. The script accepts only the local API on port 54321. It uses Auth and the same checked database functions as the app. Rerunning reuses the fixture request keys.
 
@@ -36,7 +38,7 @@ Open [localhost on port 3000](http://localhost:3000). Select **See a sample visi
 
 The local fixture password is `Local-fixture-123!`. Keep these accounts confined to a disposable local stack. Each staff member in a live workspace uses a separate verified account.
 
-## Configuration
+## Local Supabase configuration
 
 | Variable | Purpose |
 | --- | --- |
@@ -49,18 +51,18 @@ The local fixture password is `Local-fixture-123!`. Keep these accounts confined
 
 Use HTTPS for both origins outside localhost, 127.0.0.1 or IPv6 loopback. Enter canonical origins without credentials, paths, query strings or fragments. The server checks that the Realtime key is a public key and refuses to serve the configured service role key to a browser.
 
-### Supabase setup
+### Local or dedicated Supabase setup
 
 - Enable email and password sign-in, email confirmation and recovery. Set the Auth Site URL to the canonical site. Allow the callback path with its query parameters on this origin, for example `https://gate.example.org/auth/callback**`. Use a separate project for previews.
 - Install both [confirmation](supabase/templates/confirmation.html) and [recovery](supabase/templates/recovery.html) templates in the hosted project. Local config references these files. The app supplies a callback URL containing a validated internal return path. The templates append the token hash and verification type. A staff member explicitly continues verification in the browser. See [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates).
-- Apply the SQL files in `supabase/migrations` in order. Keep `gate` outside the exposed schemas. Application tables have RLS enabled and default-deny direct reads. Checked functions resolve staff identity from the session, enforce role and property boundaries, and record events with each transition.
-- Enable Realtime and disable public channel access for this project. The receive policy uses membership for the topic `gate:<channel UUID>`. Removing a member rotates that workspace’s channel, so previously joined devices receive no further visit notifications there. The database broadcasts an empty change notification. Clients refetch through the API on changes and reconnect, with polling every 15 seconds. Review [Realtime authorization](https://supabase.com/docs/guides/realtime/authorization), [database broadcast](https://supabase.com/docs/guides/realtime/broadcast) and [the socket protocol](https://supabase.com/docs/guides/realtime/protocol).
-- Enable Supabase Cron. The Cron migration schedules `gate.cleanup()` at 04:15 UTC daily on a UTC database. Check the job and its run history after deployment. The default retention is 90 days. Cleanup deletes closed visits and their events after the chosen period, clears old credentials and counters, and preserves active visits. Receipt lookups stop 15 minutes after closure independently of the job.
+- Apply the SQL files in `supabase/migrations` in order. Keep `vms_mvp` outside the exposed schemas. Application tables have RLS enabled and default-deny direct reads. Checked functions resolve staff identity from the session, enforce role and property boundaries, and record events with each transition.
+- Enable Realtime and disable public channel access for this project. The receive policy uses membership for the topic `VMS_MVP:<channel UUID>`. Removing a member rotates that workspace’s channel, so previously joined devices receive no further visit notifications there. The database broadcasts an empty change notification. Clients refetch through the API on changes and reconnect, with polling every 15 seconds while connected and every 4 seconds after disconnect. Review [Realtime authorization](https://supabase.com/docs/guides/realtime/authorization), [database broadcast](https://supabase.com/docs/guides/realtime/broadcast) and [the socket protocol](https://supabase.com/docs/guides/realtime/protocol).
+- Enable Supabase Cron. The Cron migration schedules `vms_mvp.cleanup()` at 04:15 UTC daily on a UTC database. Check the job and its run history after deployment. The default retention is 90 days. Cleanup deletes closed visits and their events after the chosen period, clears old credentials and counters, and preserves active visits. Receipt lookups stop 15 minutes after closure independently of the job.
 
 ```sql
-select jobid, schedule, active from cron.job where jobname = 'gate-retention';
+select jobid, schedule, active from cron.job where jobname = 'VMS_MVP_retention';
 select start_time, status, return_message from cron.job_run_details
-where jobid in (select jobid from cron.job where jobname = 'gate-retention')
+where jobid in (select jobid from cron.job where jobname = 'VMS_MVP_retention')
 order by start_time desc limit 5;
 ```
 
@@ -126,7 +128,7 @@ See [release verification](docs/release-verification.md) for test coverage and o
 
 ## Vercel and pilot checklist
 
-1. Create separate Supabase projects for preview and production. Link each deliberately and use `supabase db push --dry-run` to check the target migrations before `supabase db push`. Configure Auth, private Realtime and Cron on each.
+1. Use the [WAG deployment guide](docs/vercel.md) and the [production env template](.env.vercel.example). Only the private VMS schema and dedicated runtime login belong in the WAG database. Keep WAG credentials out of Preview and Development.
 2. Import this directory as a Next.js project on Vercel with Node 22, `npm ci` and `npm run build`. Set each environment's values before building. Use a stable HTTPS domain for each environment and generate printed signs only on the intended domain. Rebuild after changing public values.
 3. Review proxy and host logs. Redact gate and invitation path segments, callback queries, cookies, authorization headers and request bodies in any external logs. Keep client address headers under the trusted proxy's control. The app disables Next incoming request logging, but hosting logs need separate review.
 4. Have the operator review Privacy, Terms, support contact, retention and backup procedures. Test email delivery, password recovery, wrong-email invites, real phone QR and PWA behavior, separate staff devices, simultaneous entry attempts, access removal, disconnect recovery and scheduled cleanup. Check the five-second update target on a healthy connection.

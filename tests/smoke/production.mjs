@@ -78,7 +78,7 @@ globalThis.fetch = async (input, init) => {
   const { op, d } = await req.json();
   const identity = identities.get(req.headers.get("authorization"));
   assert.notEqual(identity, undefined);
-  const group = url.pathname.split("gate_")[1];
+  const group = url.pathname.split("vms_mvp_")[1];
   assert.ok(["account", "visits", "public", "history", "passes"].includes(group));
   return Response.json(await call(identity, group, op, d));
 };

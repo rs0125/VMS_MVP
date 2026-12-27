@@ -11,7 +11,7 @@ beforeAll(async () => {
   ({ db, call } = await database());
 });
 beforeEach(async () => {
-  await db.exec("truncate gate.workspaces cascade");
+  await db.exec('truncate vms_mvp."VMS_MVP_workspaces" cascade');
   owner = (await account(0, "setup", depot)) as Staff;
 });
 afterAll(async () => {
@@ -24,13 +24,13 @@ it("creates a workspace atomically and reuses it on retry", async () => {
   await expect(call("anon", "account", "session")).rejects.toThrow("permission denied");
   await expect(
     db.transaction(async (tx) => {
-      await tx.exec("set local role authenticated; select * from gate.memberships");
+      await tx.exec('set local role authenticated; select * from vms_mvp."VMS_MVP_memberships"');
     }),
   ).rejects.toThrow("permission denied");
 });
 it("binds one-use invitations to a verified email, expiry and role", async () => {
   const expired = await invite(1, "manager");
-  await db.exec("update gate.invites set expires_at=now()");
+  await db.exec('update vms_mvp."VMS_MVP_invites" set expires_at=now()');
   await expect(account(1, "accept", { token: expired })).rejects.toThrow("bad_invite");
   const old = await invite(1, "manager");
   const token = await invite(1, "manager");
@@ -109,14 +109,14 @@ describe("staffed property", () => {
     ]);
     expect(result.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
     expect(
-      (await db.query("select id from gate.visit_events where action='enter'")).rows,
+      (await db.query("select id from vms_mvp.\"VMS_MVP_visit_events\" where action='enter'")).rows,
     ).toHaveLength(1);
     const [inside] = await queue();
     await staff(2, "checkout", inside);
     await staff(1, "correct", { id: inside.id, note: "Internal note" });
     expect(await queue()).toEqual([]);
     expect(await visitor("status", d)).toMatchObject({ status: "checked_out", instruction: null });
-    await db.exec("update gate.visits set closed_at=now()-interval '16 minutes'");
+    await db.exec("update vms_mvp.\"VMS_MVP_visits\" set closed_at=now()-interval '16 minutes'");
     await expect(visitor("status", d)).rejects.toThrow("missing_receipt");
   });
   it("handles phone-free arrivals, cancellation and withdrawn or declined visits", async () => {
@@ -177,7 +177,7 @@ describe("staffed property", () => {
     await expect(passes("check_pass", expired, 2)).rejects.toThrow("invalid_pass");
   });
   it("limits history by local arrival date, exports all pages and logs it", async () => {
-    await db.exec(`insert into gate.visits(workspace_id,request_key,name,purpose,vehicle,company,reason,source,status,requested_at,closed_at)
+    await db.exec(`insert into vms_mvp."VMS_MVP_visits"(workspace_id,request_key,name,purpose,vehicle,company,reason,source,status,requested_at,closed_at)
  select '${owner.workspace.id}',gen_random_uuid(),'Page Test','delivery','TX','Acme','','staff','cancelled',
  '2026-03-08T05:00:00Z'::timestamptz+i*interval '1 hour',now() from generate_series(-1,23)i`);
     const d = {
@@ -196,8 +196,11 @@ describe("staffed property", () => {
     expect(result.rows).toHaveLength(23);
     expect(result.rows[0]).not.toHaveProperty("request_key");
     expect(
-      (await db.query("select * from gate.audit_events where action='export' and detail='23'"))
-        .rows,
+      (
+        await db.query(
+          "select * from vms_mvp.\"VMS_MVP_audit_events\" where action='export' and detail='23'",
+        )
+      ).rows,
     ).toHaveLength(1);
   });
   it("rotates the sign without invalidating receipts or expiring overnight active visits", async () => {
@@ -216,14 +219,14 @@ describe("staffed property", () => {
     await staff(2, "manual", arrival);
     await staff(1, "decline", (await queue()).find((v) => v.status === "waiting")!);
     await account(0, "retention", { days: 30 });
-    await db.exec(`update gate.visits set requested_at=now()-interval '40 days',entered_at=now()-interval '2 days' where status='on_site';
- update gate.visits set closed_at=now()-interval '31 days' where closed_at is not null;
- select gate.cleanup()`);
+    await db.exec(`update vms_mvp."VMS_MVP_visits" set requested_at=now()-interval '40 days',entered_at=now()-interval '2 days' where status='on_site';
+ update vms_mvp.\"VMS_MVP_visits\" set closed_at=now()-interval '31 days' where closed_at is not null;
+ select vms_mvp.cleanup()`);
     expect(await queue()).toHaveLength(1);
     expect(
-      (await db.query("select * from gate.visits where closed_at is not null")).rows,
+      (await db.query('select * from vms_mvp."VMS_MVP_visits" where closed_at is not null')).rows,
     ).toHaveLength(0);
-    expect((await db.query("select * from gate.visit_events")).rows).toHaveLength(3);
+    expect((await db.query('select * from vms_mvp."VMS_MVP_visit_events"')).rows).toHaveLength(3);
   });
   it("rejects reads, writes and private subscriptions after staff removal", async () => {
     const { members } = (await account(0, "team")) as { members: Member[] };
@@ -231,7 +234,7 @@ describe("staffed property", () => {
     const listen = (user = 2, channel = owner.workspace.channel_id) =>
       db.transaction(async (tx) => {
         await tx.query("select set_config('test.actor',$1,true)", [users[user].id]);
-        await tx.query("select set_config('test.topic',$1,true)", ["gate:" + channel]);
+        await tx.query("select set_config('test.topic',$1,true)", ["VMS_MVP:" + channel]);
         await tx.exec("set local role authenticated");
         return (await tx.query("select * from realtime.messages")).rows.length > 0;
       });
@@ -247,7 +250,7 @@ describe("staffed property", () => {
     await db.exec("truncate realtime.deliveries");
     await staff(0, "approve", (await queue())[0]);
     expect((await db.query("select * from realtime.deliveries")).rows).toEqual([
-      { topic: "gate:" + next, event: "changed", payload: {}, private: true },
+      { topic: "VMS_MVP:" + next, event: "changed", payload: {}, private: true },
     ]);
 
     await expect(queue(2)).rejects.toThrow("forbidden");
@@ -289,15 +292,15 @@ it("does not reissue a closed receipt outside the grace period", async () => {
   const data = { ...arrival, code: owner.workspace.code };
   await visitor("arrive", data);
   await staff(0, "decline", (await queue())[0]);
-  await db.exec("update gate.visits set closed_at=now()-interval '16 minutes'");
+  await db.exec("update vms_mvp.\"VMS_MVP_visits\" set closed_at=now()-interval '16 minutes'");
   await expect(visitor("arrive", data)).rejects.toThrow("missing_receipt");
 });
 it("requires the user to review a changed result count before export", async () => {
   const d = { from: "2026-01-01", to: "2026-01-01", expectedTotal: 1 };
   await expect(call(0, "history", "export", d)).rejects.toThrow("history_changed");
-  expect((await db.query("select * from gate.audit_events where action='export'")).rows).toEqual(
-    [],
-  );
+  expect(
+    (await db.query("select * from vms_mvp.\"VMS_MVP_audit_events\" where action='export'")).rows,
+  ).toEqual([]);
 });
 
 it("enforces role changes immediately and invalidates revoked invitations", async () => {
@@ -364,7 +367,7 @@ it("rolls back the state transition if appending its event fails", async () => {
 });
 it("keeps the tenant schema private and checks every callable entry point", async () => {
   const rows = await db.query<{ tablename: string; rowsecurity: boolean }>(
-    "select tablename,rowsecurity from pg_tables where schemaname='gate'",
+    "select tablename,rowsecurity from pg_tables where schemaname='vms_mvp'",
   );
   expect(rows.rows.length).toBeGreaterThanOrEqual(9);
   expect(rows.rows.filter((t) => !t.rowsecurity)).toEqual([]);
@@ -373,7 +376,7 @@ it("keeps the tenant schema private and checks every callable entry point", asyn
   }
   await expect(
     db.transaction(async (tx) => {
-      await tx.exec("set local role authenticated;select gate.cleanup()");
+      await tx.exec("set local role authenticated;select vms_mvp.cleanup()");
     }),
   ).rejects.toThrow("permission denied");
 });
@@ -382,7 +385,7 @@ it("restores a committed request when the shared client budget is exhausted", as
   const data = { ...arrival, code: owner.workspace.code };
   const first = await visitor("arrive", data);
   await db.query(
-    "insert into gate.rate_limits(workspace_id,bucket,minute,hits) select $1,'client:local',date_trunc('minute',now())+ n*interval '1 minute',10 from generate_series(0,1) n on conflict(workspace_id,bucket,minute) do update set hits=10",
+    "insert into vms_mvp.\"VMS_MVP_rate_limits\"(workspace_id,bucket,minute,hits) select $1,'client:local',date_trunc('minute',now())+ n*interval '1 minute',10 from generate_series(0,1) n on conflict(workspace_id,bucket,minute) do update set hits=10",
     [owner.workspace.id],
   );
   expect(await visitor("arrive", data)).toEqual(first);
@@ -397,7 +400,7 @@ it("rejects blank cancellation and correction notes even through a direct staff 
   for (const op of ["correct", "cancel"])
     await expect(staff(0, op, { ...v, note: " \t\n " })).rejects.toThrow();
   expect((await queue())[0].status).toBe("waiting");
-  expect((await db.query("select action from gate.visit_events")).rows).toEqual([
+  expect((await db.query('select action from vms_mvp."VMS_MVP_visit_events"')).rows).toEqual([
     { action: "request" },
   ]);
 });
@@ -503,7 +506,9 @@ it("resubmits a withdrawn approval once, with fresh review and no old directions
   expect(await call(0, "history", "events", { id: rows[0].id })).toMatchObject([
     { action: "request", instruction: null, note: null },
   ]);
-  await db.exec("update gate.visits set closed_at=now()-interval '16 minutes' where withdrawn");
+  await db.exec(
+    "update vms_mvp.\"VMS_MVP_visits\" set closed_at=now()-interval '16 minutes' where withdrawn",
+  );
   await expect(visitor("resubmit", retry)).rejects.toThrow("conflict");
   expect(await visitor("resume", { code, previous: arrival.receipt })).toEqual({ resume: false });
 });

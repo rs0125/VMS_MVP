@@ -71,7 +71,7 @@ test("an overlapping arrival retry creates one visit and charges both limits onc
     const [first, second] = await overlap(db, request, request);
     expect(second.value).toEqual(first);
     expect(await db.call(0, "visits", "queue")).toHaveLength(1);
-    const counters = await db.sql`select hits from gate.rate_limits`;
+    const counters = await db.sql`select hits from vms_mvp."VMS_MVP_rate_limits"`;
     expect(counters.map((row) => row.hits)).toEqual([1, 1]);
   } finally {
     await db.close();
@@ -108,7 +108,7 @@ test("simultaneous resubmissions with different secrets create one waiting ticke
       { reference: first.reference, status: "waiting", entered_at: null },
     ]);
     const counters =
-      await db.sql`select sum(hits)::int as hits from gate.rate_limits group by bucket`;
+      await db.sql`select sum(hits)::int as hits from vms_mvp."VMS_MVP_rate_limits" group by bucket`;
     expect(counters.map((row) => row.hits)).toEqual([2, 2]);
   } finally {
     await db.close();

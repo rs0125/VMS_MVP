@@ -27,7 +27,7 @@ async function staff(role) {
     await post("/auth/v1/admin/users", { ...credentials, email_confirm: true }, admin, admin);
     return login();
   });
-  return (group, op, d = {}) => post("/rest/v1/rpc/gate_" + group, { op, d }, session.access_token);
+  return (group, op, d = {}) => post("/rest/v1/rpc/vms_mvp_" + group, { op, d }, session.access_token);
 }
 const owner = await staff("owner");
 const { workspace } = await owner("account", "setup", {

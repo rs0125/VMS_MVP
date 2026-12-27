@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { cookies } from "next/headers";
 import { origin } from "@/domain/config";
+import { checkAuthProject, runtimeDatabase } from "./wag-config.mjs";
+import { database } from "./wag";
+import { execute, type Group } from "./wag-operations";
 
 const messages: Record<string, string> = {
   forbidden: "You no longer have permission to do that.",
@@ -78,6 +81,9 @@ export function connection() {
     (!process.env.NEXT_PUBLIC_SITE_ORIGIN && process.env.NODE_ENV === "production")
   )
     throw new ApiError("Supabase is not configured. See the project README.", 503);
+  if (process.env.VMS_DATABASE_URL) {
+    checkAuthProject(runtimeDatabase(process.env.VMS_DATABASE_URL), url);
+  }
   return { url, key };
 }
 export const cookieOptions = {
@@ -104,7 +110,7 @@ export async function auth(path: string, body: object, access?: string, method =
       "Content-Type": "application/json",
       ...(access ? { Authorization: "Bearer " + access } : {}),
     },
-    body: JSON.stringify(body),
+    body: method === "GET" ? undefined : JSON.stringify(body),
     cache: "no-store",
   });
   if (!result.ok) {
@@ -115,7 +121,8 @@ export async function auth(path: string, body: object, access?: string, method =
     if (data.error_code === "email_not_confirmed") throw new ApiError(messages.unverified);
     if (path === "verify")
       throw new ApiError("This link has expired or was already used. Request a new one.");
-    if (path.includes("refresh_token")) throw new ApiError("Sign in to continue.", 401);
+    if (method === "GET" || path.includes("refresh_token"))
+      throw new ApiError("Sign in to continue.", 401);
     throw new ApiError(
       path.startsWith("token")
         ? "Check your email and password."
@@ -156,17 +163,55 @@ export async function accessToken() {
   await saveSession(data);
   return data.access_token as string;
 }
-export async function rpc<T>(
-  group: "account" | "public" | "visits" | "history" | "passes",
-  op: string,
-  d: object,
-): Promise<T> {
+function operationError(message: string) {
+  const status =
+    message === "missing_receipt"
+      ? 410
+      : message === "forbidden"
+        ? 403
+        : message === "conflict" || message === "request_changed" || message === "history_changed"
+          ? 409
+          : message === "limited"
+            ? 429
+            : 400;
+  return new ApiError(
+    Object.hasOwn(messages, message)
+      ? messages[message]
+      : "The request could not be completed. Check your details.",
+    status,
+  );
+}
+
+async function verifiedStaff() {
+  const user = await auth("user", {}, await accessToken(), "GET");
+  if (
+    !user?.email_confirmed_at ||
+    !z.uuid().safeParse(user.id).success ||
+    !z.email().safeParse(user.email).success
+  )
+    throw new ApiError(messages.unverified, 401);
+  return { id: user.id as string, email: user.email as string };
+}
+
+export async function rpc<T>(group: Group, op: string, d: object): Promise<T> {
   const { url, key } = connection();
   const privileged = group === "public";
+  if (process.env.VMS_DATABASE_URL) {
+    const identity = privileged ? undefined : await verifiedStaff();
+    try {
+      return await execute<T>(database(), group, op, d, identity);
+    } catch (error) {
+      if (error instanceof Error && "code" in error && typeof error.code === "string") {
+        if (error.code === "P0001") throw operationError(error.message);
+        if (/^(22|23)/.test(error.code)) throw operationError("invalid");
+      }
+      throw new ApiError("Gate service unavailable. Retry shortly.", 503);
+    }
+  }
   const apiKey = privileged ? process.env.SUPABASE_SERVICE_ROLE_KEY : key;
   if (!apiKey) throw new ApiError("Gate service is not configured.", 503);
   const token = privileged ? apiKey : await accessToken();
-  const response = await fetch(url + "/rest/v1/rpc/gate_" + group, {
+  const response = await fetch(url + "/rest/v1/rpc/vms_mvp_" + group, {
     redirect: "error",
     signal: AbortSignal.timeout(15000),
     method: "POST",
@@ -184,22 +229,7 @@ export async function rpc<T>(
       throw new ApiError("Gate service unavailable. Retry shortly.", 503);
     if (response.status === 429) throw new ApiError(messages.limited, 429);
     if (!privileged && response.status === 401) throw new ApiError("Sign in to continue.", 401);
-    const status =
-      message === "missing_receipt"
-        ? 410
-        : message === "forbidden"
-          ? 403
-          : message === "conflict" || message === "request_changed" || message === "history_changed"
-            ? 409
-            : message === "limited"
-              ? 429
-              : 400;
-    throw new ApiError(
-      Object.hasOwn(messages, message)
-        ? messages[message]
-        : "The request could not be completed. Check your details.",
-      status,
-    );
+    throw operationError(message);
   }
   return response.json();
 }

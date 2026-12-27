@@ -53,7 +53,7 @@ export async function database() {
           (user === "public" ? "service_role" : user === "anon" ? "anon" : "authenticated"),
       );
       const result = await tx.query<{ value: unknown }>(
-        `select public.gate_${name}($1,$2::jsonb) as value`,
+        `select public.vms_mvp_${name}($1,$2::jsonb) as value`,
         [op, JSON.stringify(d)],
       );
       return result.rows[0].value;

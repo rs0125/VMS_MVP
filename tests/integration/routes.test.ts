@@ -29,7 +29,7 @@ beforeAll(async () => {
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
     const { op, d } = JSON.parse(String(init.body));
     const headers = new Headers(init.headers);
-    const group = url.split("/rpc/gate_")[1];
+    const group = url.split("/rpc/vms_mvp_")[1];
     const service = headers.get("apikey") === "service";
     if (service !== (group === "public")) throw Error("Wrong database role");
     const token = headers.get("authorization");
@@ -42,7 +42,7 @@ beforeAll(async () => {
   });
 });
 beforeEach(async () => {
-  await backend.db.exec("truncate gate.workspaces cascade");
+  await backend.db.exec('truncate vms_mvp."VMS_MVP_workspaces" cascade');
 });
 afterAll(async () => {
   vi.unstubAllGlobals();
@@ -127,7 +127,9 @@ it("carries a delivery through the server handlers and restores only its own rec
   const expiry = jar.get("gr-receipt")!.options.expires as Date;
   expect(expiry.getTime() - Date.now()).toBeGreaterThan(890000);
   expect(expiry.getTime() - Date.now()).toBeLessThanOrEqual(900000);
-  await backend.db.exec("update gate.visits set closed_at=now()-interval '16 minutes'");
+  await backend.db.exec(
+    "update vms_mvp.\"VMS_MVP_visits\" set closed_at=now()-interval '16 minutes'",
+  );
   expect(await (await GET()).json()).toBeNull();
   expect(jar.get("gr-receipt")?.options.maxAge).toBe(0);
 });
@@ -146,7 +148,7 @@ it("returns retry guidance from the shared client limit", async () => {
   };
   // Keep this limit test independent of the clock minute and other fixtures.
   await backend.db.query(
-    "insert into gate.rate_limits(workspace_id,bucket,minute,hits) select $1,'client:'||gate.digest('127.0.0.1'),date_trunc('minute',now()) + n*interval '1 minute',10 from generate_series(0,1) n on conflict(workspace_id,bucket,minute) do update set hits=10",
+    "insert into vms_mvp.\"VMS_MVP_rate_limits\"(workspace_id,bucket,minute,hits) select $1,'client:'||vms_mvp.digest('127.0.0.1'),date_trunc('minute',now()) + n*interval '1 minute',10 from generate_series(0,1) n on conflict(workspace_id,bucket,minute) do update set hits=10",
     [workspace.id],
   );
   const result = await post("arrive", d);

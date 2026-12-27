@@ -6,7 +6,7 @@ import { bootstrap, depot, migrations, users } from "../integration/database.ts"
 
 // Every run owns a new cluster. Only clients with access to its private Unix
 // socket can connect. No TCP listener, local database URL or stored secrets.
-export async function startDatabase() {
+export async function startDatabase({ empty = false } = {}) {
   const home = mkdtempSync("/tmp/gate-pg-");
   const data = home + "/data";
   let sql;
@@ -33,7 +33,8 @@ export async function startDatabase() {
   const groups = new Set(["public", "visits", "account", "history", "passes"]);
   async function rpc(tx, group, op, data) {
     if (!groups.has(group)) throw Error("Unknown RPC");
-    const [row] = await tx`select public.${tx("gate_" + group)}(${op},${tx.json(data)}) as value`;
+    const [row] =
+      await tx`select public.${tx("vms_mvp_" + group)}(${op},${tx.json(data)}) as value`;
     return row.value;
   }
   const call = (user, group, op, data = {}) => asUser(user, (tx) => rpc(tx, group, op, data));
@@ -67,6 +68,7 @@ export async function startDatabase() {
       onnotice: () => {},
     });
     await sql.unsafe(bootstrap);
+    if (empty) return { sql, close, home };
     for (const user of users.slice(0, 4))
       await sql`insert into auth.users values(${user.id},${user.email.replace("@example.com", "@example.test")},now())`;
     for (const statement of migrations()) await sql.unsafe(statement);

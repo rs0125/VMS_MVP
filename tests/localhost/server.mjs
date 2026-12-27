@@ -43,7 +43,7 @@ const server = createServer(async (req, res) => {
       sessions.delete(token);
       return send(200, {});
     }
-    const group = req.url.match(/^\/rest\/v1\/rpc\/gate_(\w+)$/)?.[1];
+    const group = req.url.match(/^\/rest\/v1\/rpc\/vms_mvp_(\w+)$/)?.[1];
     return send(200, await db.call(user, group, body.op, body.d));
   } catch (error) {
     if (error.code === "P0001") return send(400, { message: error.message });
@@ -58,7 +58,7 @@ sockets.on("connection", (socket) => {
       const { event, ref, topic, payload } = JSON.parse(data);
       if (event === "phx_join") {
         const user = sessions.get(payload.access_token);
-        if (user === undefined || !payload.config.private || !topic.startsWith("realtime:gate:"))
+        if (user === undefined || !payload.config.private || !topic.startsWith("realtime:VMS_MVP:"))
           return socket.close();
         const granted = await db.asUser(user, async (tx) => {
           await tx`select set_config('test.topic',${topic.slice("realtime:".length)},true)`;

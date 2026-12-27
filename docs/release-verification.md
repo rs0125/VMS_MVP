@@ -15,7 +15,13 @@ Use this checklist alongside the [PRD release checks](../Gate-Register-PRD.md#7-
 | 7. Dates, CSV and cleanup | Inclusive local dates, both DST transitions, multi-page counts, formula escaping, export audit and changed-count rejection. Direct cleanup preserved active visits | Confirm scheduled Cron runs, open CSV in the operator’s spreadsheet app and verify an overnight handoff |
 | 8. Reconnection and PWA | After an approval reply was lost, the browser reconciled a single decision and no entry. Failed approvals showed no success. Offline and reconnect events, socket timeout, five-second visitor refresh and service worker cache allowlist were tested | Install the app, interrupt a live approval, reconnect, inspect browser storage and check the event count |
 
-## Latest local run
+## Vercel preparation
+
+The local checks passed type checking, lint and 115 Vitest cases. Fifty browser scenarios passed on ports 3100 and 54339. The PostgreSQL suite passed all four tests after correcting JSON encoding in the hosted database client. The new test installs the [private WAG schema](vercel.md) on a disposable server, verifies denied table reads, runs a visit through checkout with the restricted login and confirms unrelated data survives cleanup. Separate checks cover schema and role collisions and rollback on inherited table permissions.
+
+The production build used synthetic credentials. Verify real Auth delivery and redirects, the hosted pooler connection, queue refresh and the Vercel cleanup schedule after deployment.
+
+## Earlier local screen and QR checks
 
 The [screen review](screen-review.md) covers all 15 page routes outside the homepage, plus offline and missing pages. The two-tab test checks that sign-out clears the queue in a second tab while preserving the initiating tab’s intended destination.
 
@@ -28,10 +34,10 @@ For each browser profile, the downloaded 1,700 × 2,200 PNG and rasterized singl
 ## Additional failure cases
 
 - A second scan of the same gate restores a waiting, approved or on-site visit in the same browser profile. Even an old open form checks the receipt before creating a visit. Checkout allows the next check-in. A different browser profile or a scanner with separate cookie storage cannot recover the ticket.
-- Apply [migration 010](../supabase/migrations/20261225001000_resume_visits.sql) before deploying the receipt routes. The [withdrawn ticket](screens/staff/withdrawn-390.png) offers a new request for 15 minutes. The database copies the original visitor fields into a fresh waiting visit, keeps the previous event trail intact and excludes old approvals, directions and staff notes. An expired receipt, a normal decline, a cancellation or a completed checkout cannot use this action.
+- The [VMS baseline](../supabase/migrations/20261227000100_vms_mvp.sql) includes receipt recovery. The [withdrawn ticket](screens/staff/withdrawn-390.png) offers a new request for 15 minutes. The database copies the original visitor fields into a fresh waiting visit, keeps the previous event trail intact and excludes old approvals, directions and staff notes. An expired receipt, a normal decline, a cancellation or a completed checkout cannot use this action.
 
 - A delayed read after a disconnect previously made the staff queue look current. Disconnected staff now see a stale warning, and visitors lose the approval and directions until the next successful refresh. A burst of broadcasts during a slow read schedules one follow-up.
-- Matching retries can recover the committed receipt even if a shared client has used its arrival budget. A new request still receives retry guidance. Apply [migration 009](../supabase/migrations/20261225000900_validate_and_recover.sql) after the earlier migrations. It also enforces required text and finite pass dates for direct staff calls.
+- Matching retries can recover the committed receipt even if a shared client has used its arrival budget. A new request still receives retry guidance. The [VMS baseline](../supabase/migrations/20261227000100_vms_mvp.sql) also enforces required text and finite pass dates for direct staff calls.
 - The production smoke test follows the callback URL, checks cookie flags, renews an owner session and exercises property setup and invitation acceptance. Its mail and token provider is simulated. Another tab now clears its staff view and rechecks access on sign-out in browsers supporting BroadcastChannel. Focus and polling provide fallback checks.
 - The server rejects incomplete sessions, privileged public-key configuration and insecure remote origins. A failed vendor list can recover on reconnect without discarding a draft. Repeated clicks during a pending correction submit it once.
 - An intentionally failed smoke assertion returned exit code 1. This verifies that CI detects a failed assertion even when the Next.js process has its own exception handler.

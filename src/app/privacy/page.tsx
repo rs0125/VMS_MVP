@@ -21,10 +21,10 @@ export default function Page() {
         <h2>Access and storage</h2>
         <p>
           Property staff can see current visits. Owners and managers can review completed visits and
-          export records. Vercel hosts the web app. Supabase provides accounts, data storage and
-          live notifications. Staff accounts use email addresses. The app stores a temporary request
-          key and secret in your tab for retries and a receipt cookie to recover your visit. The
-          receipt stops working 15 minutes after the visit closes.
+          export records. Vercel hosts the web app. Supabase stores staff accounts and visit
+          records. Staff accounts use email addresses. The app stores a temporary request key and
+          secret in your tab for retries and a receipt cookie to recover your visit. The receipt
+          stops working 15 minutes after the visit closes.
         </p>
         <p>
           We use short-lived counters with hashed network identifiers to limit requests. We don’t

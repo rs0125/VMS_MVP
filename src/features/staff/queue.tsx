@@ -61,7 +61,7 @@ export function Queue() {
         setStale(true);
       };
     update();
-    const id = setInterval(update, 15000);
+    const id = setInterval(update, live === false ? 4000 : 15000);
     window.addEventListener("queue-change", update);
     window.addEventListener("online", update);
     window.addEventListener("offline", offline);
@@ -73,7 +73,7 @@ export function Queue() {
       window.removeEventListener("focus", update);
       window.removeEventListener("queue-change", update);
     };
-  }, [load, invalidate]);
+  }, [load, invalidate, live]);
   const [pending, setPending] = useState<{ visit: Visit; action: Action }>();
   const changed =
     pending &&
