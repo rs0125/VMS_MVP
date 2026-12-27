@@ -1,15 +1,15 @@
 import { labels, type Arrival, type Status } from "@/domain/visits";
 import { quote } from "@/domain/history";
+import { demoVisitors, visitorExample } from "@/domain/examples.mjs";
 
 export const defaults = {
   property: "Riverbend Distribution",
   directions: "Park in the waiting area before checking in.",
   note: "Proceed to Bay 3",
   visitor: {
-    name: "Jordan Lee",
-    company: "Northline Freight",
+    ...visitorExample,
+    company: "Kaveri Logistics",
     purpose: "delivery",
-    vehicle: "TX 4821",
     reason: "",
   } satisfies Arrival,
 };
@@ -74,9 +74,9 @@ export const columns = [
   "Status",
 ];
 export const otherVisits = [
-  ["Morgan Hall", "Meeting", "8:52 AM", "", "", "", "Waiting"],
-  ["Sam Bell", "Pickup", "8:36 AM", "8:38 AM", "8:43 AM", "", "On site"],
-  ["Casey Park", "Contractor", "7:15 AM", "7:21 AM", "7:25 AM", "8:00 AM", "Checked out"],
+  [demoVisitors[1].name, "Meeting", "8:52 AM", "", "", "", "Waiting"],
+  [demoVisitors[2].name, "Pickup", "8:36 AM", "8:38 AM", "8:43 AM", "", "On site"],
+  [demoVisitors[3].name, "Contractor", "7:15 AM", "7:21 AM", "7:25 AM", "8:00 AM", "Checked out"],
 ];
 export function sampleCsv(rows: string[][]) {
   return [columns, ...rows].map((row) => row.map(quote).join(",")).join("\r\n") + "\r\n";

@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Truck } from "lucide-react";
+import { visitorExample } from "../src/domain/examples.mjs";
 
 const font = await readFile(
   "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
@@ -24,12 +25,16 @@ try {
     .icon::after{content:"";position:absolute;width:9px;height:9px;top:-1px;right:-1px;background:#ff5900;border:2px solid white;border-radius:50%}
     .details{flex:auto}strong{font-weight:600;display:flex;justify-content:space-between;align-items:center}
     time{font-size:12px;color:#60646c;font-weight:400;letter-spacing:-.01em}
-    small{display:block;font-size:14px;color:#60646c;margin-top:5px;letter-spacing:-.01em}
+    small{display:block;font-size:13px;color:#60646c;margin-top:5px;letter-spacing:-.01em;white-space:nowrap}
     </style>
     <div class="icon">${truck}</div>
-    <div class="details"><strong>New arrival <time>8:02 AM</time></strong><small>Jordan Lee · TX 4821</small></div>
+    <div class="details"><strong>New arrival <time>8:02 AM</time></strong><small>${visitorExample.name} · ${visitorExample.vehicle}</small></div>
   `);
   await page.evaluate(() => document.fonts.ready);
+  if (
+    await page.locator("small").evaluate((el) => el.getBoundingClientRect().right > innerWidth - 17)
+  )
+    throw Error("The example exceeds the notification width.");
   await page.screenshot({ path: "public/home/arrival.png" });
 } finally {
   await browser.close();

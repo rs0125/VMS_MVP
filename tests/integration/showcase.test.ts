@@ -91,7 +91,15 @@ it("uses signed demo sessions and the private shift for a complete visit across 
   const owner = await login("owner");
   expect(owner.role).toBe("owner");
   const code = owner.workspace.code;
-  expect((await rpc<Visit[]>("visits", "queue", {})).length).toBe(3);
+  const queue = await rpc<Visit[]>("visits", "queue", {});
+  expect(queue).toHaveLength(3);
+  expect(queue).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ name: "Ravi Kumar", vehicle: "KA 03 MN 4821" }),
+      expect.objectContaining({ name: "Neha Rao", vehicle: "MH 12 KL 7356" }),
+      expect.objectContaining({ name: "Arjun Nair", vehicle: "TN 09 BX 6147" }),
+    ]),
+  );
   expect(storage.version).toBe(1);
   storage.cookie = storage.cookie.replace("owner", "manager");
   await expect(rpc("account", "session", {})).rejects.toMatchObject({ status: 401 });

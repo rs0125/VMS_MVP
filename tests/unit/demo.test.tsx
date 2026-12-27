@@ -76,7 +76,7 @@ it("validates property and arrival data even when skipping ahead", () => {
   change("Purpose", "meeting");
   click("History");
   expect(screen.getByRole("alert").textContent).toContain("reason");
-  expect(screen.getByDisplayValue("Jordan Lee")).toBeTruthy();
+  expect(screen.getByDisplayValue("Ravi Kumar")).toBeTruthy();
   change("Host, reference or reason", "Office");
   click("Request entry");
   expect(screen.getByRole("button", { name: "Approve request" })).toBeTruthy();
@@ -111,9 +111,9 @@ it("shows the completed visitor even when the shift list was previously filtered
   render(<Demo />);
   click("History");
   click("On site 1");
-  expect(log().queryByText("Jordan Lee")).toBeNull();
+  expect(log().queryByText("Ravi Kumar")).toBeNull();
   fireEvent.click(screen.getByRole("link", { name: "View shift log" }));
-  expect(log().getByText("Jordan Lee")).toBeTruthy();
+  expect(log().getByText("Ravi Kumar")).toBeTruthy();
   expect(log().getByText("8:45 AM")).toBeTruthy();
 });
 
@@ -127,7 +127,7 @@ it("reopens staff review from the demo phone and keeps the revoked visit in the 
   expect(visitor().getByText("Ref. G-1043")).toBeTruthy();
   expect(visitor().getByText("Waiting")).toBeTruthy();
   expect(log().getByText("Withdrawn")).toBeTruthy();
-  expect(log().getAllByText("Jordan Lee")).toHaveLength(2);
+  expect(log().getAllByText("Ravi Kumar")).toHaveLength(2);
   expect((screen.getByLabelText("Driver instructions") as HTMLInputElement).value).toBe("");
   expect(screen.queryByText("Record entry")).toBeNull();
   click("Reset");

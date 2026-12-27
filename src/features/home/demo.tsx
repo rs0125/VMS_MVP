@@ -234,6 +234,7 @@ export default function Demo() {
                           <input
                             required
                             maxLength={100}
+                            placeholder={defaults.visitor.name}
                             value={visitor.name}
                             onChange={(e) => setVisitor({ ...visitor, name: e.target.value })}
                           />
@@ -263,6 +264,7 @@ export default function Demo() {
                             <input
                               required={needed}
                               maxLength={max}
+                              placeholder={defaults.visitor[key] || undefined}
                               value={visitor[key]}
                               onChange={(e) => setVisitor({ ...visitor, [key]: e.target.value })}
                             />

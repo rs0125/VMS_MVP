@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { Brand, Footer } from "@/components/brand";
 import { Navigation } from "@/features/home/navigation";
 import Demo from "@/features/home/demo";
+import { visitorExample } from "@/domain/examples.mjs";
 import { showcase } from "@/server/wag-config.mjs";
 import "@/features/home/home.css";
 
@@ -92,7 +93,7 @@ export default async function Home() {
               height={252}
               unoptimized
               className="arrival-preview"
-              alt="Sample arrival at 8:02 AM for Jordan Lee, truck TX 4821"
+              alt={`Sample arrival at 8:02 AM for ${visitorExample.name}, vehicle ${visitorExample.vehicle}`}
             />
           </div>
         </div>

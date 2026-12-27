@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { useResource } from "./use-resource";
 import { api, explanation } from "../api";
 import { vendorPass, type Pass } from "@/domain/property";
+import { vendorExample } from "@/domain/examples.mjs";
 import { reveal } from "./reveal";
 import { Ticket, Plus } from "lucide-react";
 import { Sign } from "../setup/sign";
@@ -71,7 +72,7 @@ export function Vendors() {
           </div>
           <label>
             Vendor name
-            <input name="name" maxLength={100} required />
+            <input name="name" placeholder={vendorExample.name} maxLength={100} required />
           </label>
           <label>
             Company
@@ -79,7 +80,7 @@ export function Vendors() {
           </label>
           <label>
             Vehicle (optional)
-            <input name="vehicle" maxLength={30} />
+            <input name="vehicle" placeholder={vendorExample.vehicle} maxLength={30} />
           </label>
           <div className="date-pair">
             <label>

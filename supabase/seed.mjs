@@ -1,5 +1,6 @@
 // Local-only fixtures. Use Supabase Auth to create identities, never write to auth tables.
 import assert from "node:assert/strict";
+import { demoVisitors } from "../src/domain/examples.mjs";
 const url = process.env.SUPABASE_URL;
 const admin = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const anon = process.env.SUPABASE_ANON_KEY;
@@ -47,12 +48,11 @@ for (const role of ["manager", "guard"]) {
   }
 }
 const states = ["waiting", "approved", "on_site", "checked_out"];
-for (const [i, name] of ["Jordan Lee", "Quinn Flores", "Sam Bell", "Taylor Kim"].entries()) {
+for (const [i, visitor] of demoVisitors.entries()) {
   const { reference } = await owner("visits", "manual", {
-    name,
+    ...visitor,
     purpose: "delivery",
     company: "Example Freight",
-    vehicle: "TX 482" + i,
     reason: "",
     key: "f15ec9a2-76d7-4104-af75-98e44481206" + i,
   });

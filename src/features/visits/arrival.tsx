@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { arrival, purposes, required } from "@/domain/visits";
+import { visitorExample } from "@/domain/examples.mjs";
 import { api, explanation, RequestError } from "../api";
 import { withReceiptLock } from "./receipt-lock";
 import { credentials, forget } from "./credentials";
@@ -45,7 +46,13 @@ export function ArrivalForm({ code, done }: { code?: string; done?: (ref: string
     >
       <label>
         Full name
-        <input autoComplete="name" name="name" maxLength={100} required />
+        <input
+          autoComplete="name"
+          name="name"
+          placeholder={visitorExample.name}
+          maxLength={100}
+          required
+        />
       </label>
       <label>
         Purpose
@@ -68,7 +75,12 @@ export function ArrivalForm({ code, done }: { code?: string; done?: (ref: string
       </label>
       <label>
         Vehicle plate or truck number{!rules.vehicle && " (optional)"}
-        <input name="vehicle" maxLength={30} required={rules.vehicle} />
+        <input
+          name="vehicle"
+          placeholder={visitorExample.vehicle}
+          maxLength={30}
+          required={rules.vehicle}
+        />
       </label>
       <label>
         Host, reference or reason{!rules.reason && " (optional)"}

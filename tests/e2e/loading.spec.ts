@@ -47,8 +47,8 @@ test("history preserves row geometry through access and data checks", async ({
     rows: [
       {
         id: "one",
-        name: "Jordan Lee",
-        company: "Northline Freight",
+        name: "Ravi Kumar",
+        company: "Kaveri Logistics",
         purpose: "delivery",
         reference: "A7BC1234",
         requested_at: new Date().toISOString(),
@@ -71,7 +71,7 @@ test("history preserves row geometry through access and data checks", async ({
   const loading = await bounds(page, row);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   finish();
-  await expect(page.getByRole("button", { name: "Jordan Lee" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ravi Kumar" })).toBeVisible();
   await expect(page.locator(".skeleton")).toHaveCount(0);
   const ready = await bounds(page, row);
   expectAligned(initial, ready);
@@ -88,7 +88,7 @@ test("a delayed pass leaves the issue form in place and preserves edits", async 
   const finish = await hold(page, "api/passes", [
     {
       id: "one",
-      name: "Morgan Hall",
+      name: "Neha Rao",
       company: "Harbor Logistics",
       issuer: session.email,
       starts: "2026-01-01",
@@ -98,6 +98,8 @@ test("a delayed pass leaves the issue form in place and preserves edits", async 
   await page.goto("/app/vendors");
   await expect(page.getByRole("status")).toHaveText("Loading passes…");
   const form = await bounds(page, "#issue-pass");
+  await expect(page.getByLabel("Vendor name")).toHaveAttribute("placeholder", "Neha Rao");
+  await expect(page.getByLabel(/Vehicle/)).toHaveAttribute("placeholder", "MH 12 KL 7356");
   await page.getByLabel("Vendor name").fill("Next person");
   finish();
   await expect(page.getByRole("button", { name: "Show pass" })).toBeVisible();

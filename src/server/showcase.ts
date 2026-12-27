@@ -6,6 +6,7 @@ import type { Group } from "./wag-operations";
 import { accounts } from "./showcase-auth";
 import { showcase } from "./wag-config.mjs";
 import type { Visit } from "@/domain/visits";
+import { demoVisitors } from "@/domain/examples.mjs";
 
 // A small, shared fictional shift. Only the private versioned snapshot survives
 // a request. Run the same SQL as the app, without a connection to any cluster.
@@ -95,16 +96,15 @@ async function seed(tx: Transaction) {
     );
     await invoke(tx, "account", "accept", invite, member);
   }
-  for (const [index, name] of ["Jordan Lee", "Quinn Flores", "Sam Bell", "Taylor Kim"].entries()) {
+  for (const [index, visitor] of demoVisitors.entries()) {
     const { reference } = await invoke<{ reference: string }>(
       tx,
       "visits",
       "manual",
       {
-        name,
+        ...visitor,
         purpose: "delivery",
         company: "Example Freight",
-        vehicle: "TX 482" + index,
         reason: "",
         key: randomUUID(),
       },

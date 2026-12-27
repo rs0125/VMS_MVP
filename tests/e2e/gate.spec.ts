@@ -54,7 +54,8 @@ test("the sample QR link starts at check-in and stays separate from a real arriv
 }) => {
   await page.goto("/#driver-check-in");
   await expect(page.getByRole("heading", { name: "Check in at the gate" })).toBeVisible();
-  await expect(page.getByLabel("Full name")).toHaveValue("Jordan Lee");
+  await expect(page.getByLabel("Full name")).toHaveValue("Ravi Kumar");
+  await expect(page.getByLabel("Plate or truck number")).toHaveValue("KA 03 MN 4821");
   await page.getByRole("button", { name: "Request entry" }).click();
   await page.getByRole("button", { name: "Decline" }).click();
   await expect(page.getByRole("button", { name: "Entry", exact: true })).toBeDisabled();
@@ -105,14 +106,14 @@ test("shift filters expose the correct visits and their timestamps", async ({ pa
   await page.goto("/#log");
   const log = page.getByRole("region", { name: "Sample shift log" });
   await log.getByRole("button", { name: "On site 1" }).click();
-  await expect(log.getByText("Morgan Hall")).toHaveCount(0);
-  await log.getByText("Sam Bell").click();
+  await expect(log.getByText("Neha Rao")).toHaveCount(0);
+  await log.getByText("Arjun Nair").click();
   await expect(log.getByText("8:43 AM")).toBeVisible();
   await log.getByRole("button", { name: "Waiting 1" }).click();
-  await expect(log.getByText("Morgan Hall")).toBeVisible();
-  await expect(log.getByText("Sam Bell")).toHaveCount(0);
+  await expect(log.getByText("Neha Rao")).toBeVisible();
+  await expect(log.getByText("Arjun Nair")).toHaveCount(0);
   await log.getByRole("button", { name: "All visits 3" }).click();
-  await expect(log.getByText("Casey Park")).toBeVisible();
+  await expect(log.getByText("Priya Shah")).toBeVisible();
 });
 test("shift filters and timeline keep whole words when the card narrows", async ({ page }) => {
   await page.goto("/#sample");
@@ -309,6 +310,9 @@ test("a seeded owner, guard and separate visitor complete a delivery", async ({
   );
   const visitor = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await visitor.goto(url!);
+  await expect(visitor.getByLabel("Full name")).toHaveAttribute("placeholder", "Ravi Kumar");
+  await expect(visitor.getByLabel(/Vehicle/)).toHaveAttribute("placeholder", "KA 03 MN 4821");
+  await expect(visitor.getByLabel(/Vehicle/)).toHaveValue("");
   const name = "Test visitor " + Date.now();
   await visitor.getByLabel("Full name").fill(name);
   await visitor.getByLabel("Company").fill("Example Freight");
