@@ -27,6 +27,10 @@ export function checkAuthProject(database, authOrigin) {
   }
 }
 
+export function showcase(env = process.env) {
+  return env.VMS_DEMO_ONLY === "1" && Boolean(env.VMS_SHOWCASE_SECRET);
+}
+
 // Set a stable, build-time origin for QR, invitation and callback links.
 // Never use a request Host header to construct these URLs.
 export function vercelOrigin(env) {
@@ -36,6 +40,14 @@ export function vercelOrigin(env) {
   const url = URL.parse(origin);
   if (!url || url.origin !== origin || url.protocol !== "https:")
     throw Error("Vercel requires an HTTPS site origin with no trailing slash.");
+  if (
+    env.VMS_SHOWCASE_SECRET &&
+    (!production ||
+      !showcase(env) ||
+      !/^[a-f0-9]{64}$/.test(env.VMS_SHOWCASE_SECRET) ||
+      !(env.BLOB_READ_WRITE_TOKEN || env.BLOB_STORE_ID))
+  )
+    throw Error("The staff demo needs an isolated production sample and private storage.");
   if (env.VMS_DEMO_ONLY === "1") {
     if (
       env.VMS_DATABASE_URL ||

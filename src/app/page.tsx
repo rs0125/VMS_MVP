@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { Brand, Footer } from "@/components/brand";
 import { Navigation } from "@/features/home/navigation";
 import Demo from "@/features/home/demo";
+import { showcase } from "@/server/wag-config.mjs";
 import "@/features/home/home.css";
 
 const faq = [
@@ -32,16 +33,19 @@ const faq = [
 
 export default async function Home() {
   const jar = await cookies();
-  const sample = process.env.VMS_DEMO_ONLY === "1";
-  const signedIn = !sample && (jar.has("gr-access") || jar.has("gr-refresh"));
+  const staffDemo = showcase();
+  const sample = process.env.VMS_DEMO_ONLY === "1" && !staffDemo;
+  const signedIn = staffDemo
+    ? jar.has("gr-demo")
+    : !sample && (jar.has("gr-access") || jar.has("gr-refresh"));
   const cta = sample ? (
     <a className="button" href="#sample">
       Try the demo
       <ArrowRight size={17} aria-hidden="true" />
     </a>
   ) : (
-    <Link className="button" href={signedIn ? "/app" : "/signup"}>
-      {signedIn ? "Open dashboard" : "Set up my gate"}
+    <Link className="button" href={signedIn ? "/app" : staffDemo ? "/login" : "/signup"}>
+      {signedIn ? "Open dashboard" : staffDemo ? "Staff sign in" : "Set up my gate"}
       <ArrowRight size={17} aria-hidden="true" />
     </Link>
   );
@@ -52,7 +56,7 @@ export default async function Home() {
           <Brand />
           <Navigation />
           <div className="home-access">
-            {!sample && !signedIn && <Link href="/login">Sign in</Link>}
+            {!staffDemo && !sample && !signedIn && <Link href="/login">Sign in</Link>}
             {cta}
           </div>
         </div>
@@ -110,11 +114,13 @@ export default async function Home() {
         <section className="wrap final-cta">
           <div>
             <h2>
-              {sample
-                ? "Try a visit from start to finish"
-                : signedIn
-                  ? "Back to your gate"
-                  : "Ready to set up your gate?"}
+              {staffDemo
+                ? "Explore the staff dashboard"
+                : sample
+                  ? "Try a visit from start to finish"
+                  : signedIn
+                    ? "Back to your gate"
+                    : "Ready to set up your gate?"}
             </h2>
             {cta}
           </div>

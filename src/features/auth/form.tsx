@@ -21,11 +21,13 @@ const titles = {
 };
 export function AuthForm({
   mode,
+  demo = false,
   next = "/app",
   hash,
   type,
 }: {
   mode: keyof typeof titles;
+  demo?: boolean;
   next?: string;
   hash?: string;
   type?: string;
@@ -56,6 +58,7 @@ export function AuthForm({
       <h1>
         {sent ? "Check your email" : invalidLink ? "Invalid verification link" : titles[mode]}
       </h1>
+      {demo && <p>Use your demo staff account. Enter fictional visitor details only.</p>}
       {error && (
         <p role="alert" className="error">
           {error}
@@ -98,7 +101,9 @@ export function AuthForm({
               <label htmlFor="auth-password">
                 {mode === "reset" ? "New password" : "Password"}
               </label>
-              {mode === "login" && <Link href={"/forgot-password" + suffix}>Forgot password?</Link>}
+              {!demo && mode === "login" && (
+                <Link href={"/forgot-password" + suffix}>Forgot password?</Link>
+              )}
               <input
                 aria-describedby={mode === "login" ? undefined : "password-hint"}
                 id="auth-password"
@@ -116,7 +121,7 @@ export function AuthForm({
           <button disabled={busy}>{busy ? "Please wait…" : titles[mode]}</button>
         </form>
       )}
-      {(sent || (mode === "login" && email && error)) && (
+      {!demo && (sent || (mode === "login" && email && error)) && (
         <button
           disabled={busy}
           className="secondary"
@@ -125,18 +130,20 @@ export function AuthForm({
           {mode === "forgot" ? "Resend reset email" : "Resend verification email"}
         </button>
       )}
-      <div className="account-links">
-        {mode === "login" ? (
-          <p>
-            New here? <Link href={"/signup" + suffix}>Create an account</Link>
-          </p>
-        ) : (
-          <Link href={"/login" + suffix}>Sign in</Link>
-        )}
-        {(mode === "reset" || (mode === "verify" && (invalidLink || error))) && (
-          <Link href={"/forgot-password" + suffix}>Forgot password?</Link>
-        )}
-      </div>
+      {!demo && (
+        <div className="account-links">
+          {mode === "login" ? (
+            <p>
+              New here? <Link href={"/signup" + suffix}>Create an account</Link>
+            </p>
+          ) : (
+            <Link href={"/login" + suffix}>Sign in</Link>
+          )}
+          {(mode === "reset" || (mode === "verify" && (invalidLink || error))) && (
+            <Link href={"/forgot-password" + suffix}>Forgot password?</Link>
+          )}
+        </div>
+      )}
     </Layout>
   );
 }

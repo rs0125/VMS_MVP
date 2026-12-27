@@ -4,9 +4,18 @@ Use this path for the shared WAG PostgreSQL project. The local Supabase instruct
 
 ## Hosted sample
 
-The initial Vercel project uses `VMS_DEMO_ONLY=1` for Production and Preview. The homepage runs a fictional visit and shift log entirely in the browser. Operational pages redirect to the sample. API access is disabled and retention calls perform no work. Keep database and Auth credentials out of sample environments.
+Production and Preview use `VMS_DEMO_ONLY=1`. On its own this mode runs a fictional visit and shift log entirely in the browser. Operational pages redirect to the sample. Keep Supabase and WAG credentials out of both demo modes. The retention cron skips both modes.
 
-To activate the live pilot, complete the steps below, remove `VMS_DEMO_ONLY` from Production, set the production variables and redeploy. Keep previews in sample mode.
+### Staff showcase on Production
+
+The hosted staff demo shares one fictional gate between browsers and devices. Use fictional details only. The sign-in page is at `/login`. The owner can open Settings and share the gate sign. Manager and guard accounts have their usual permissions. Signup, password changes, accepting invitations and removing the three fixed accounts are disabled. Demo sessions expire after eight hours.
+
+1. Connect a separate private Vercel Blob store to Production only. Keep `VMS_DEMO_ONLY=1`. The project's private store supplies `BLOB_READ_WRITE_TOKEN` or `BLOB_STORE_ID` with OIDC.
+2. After linking the project, run `node scripts/showcase.mjs prepare` once. Save the generated secret from `.env.showcase.local` as a sensitive production variable named `VMS_SHOWCASE_SECRET`. Keep this local file private. The separate `.vercel/demo-logins.txt` contains the three demo credentials. Run `node scripts/showcase.mjs` to recreate this file from the same secret. Never commit or deploy either file.
+3. Deploy and sign in once to initialize the shift. The server runs the VMS SQL functions in an in-memory PGlite transaction and stores a single snapshot in the private store at `VMS_MVP/shift-v1.json`. Every write checks the previous version and runs cleanup. This is for small demos only. The snapshot is limited to 2 MB. A running laptop is unnecessary.
+4. To return to the homepage-only sample, remove the production showcase secret and redeploy. Keep the store private. Rotating the secret changes all three passwords and invalidates previous demo sessions on the new deployment.
+
+To activate a live pilot, remove the showcase secret and disconnect the demo store, complete the steps below, remove `VMS_DEMO_ONLY` from Production, set the production variables and redeploy. Keep previews in sample mode. If existing grants give a new login access to unrelated tables, stop the WAG installation and use a separate database. Leave existing grants unchanged.
 
 ## Prepare the environment offline
 

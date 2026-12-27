@@ -1,4 +1,5 @@
 .env*
+.vercel/demo-logins.txt
 .git
 .next
 node_modules

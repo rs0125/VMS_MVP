@@ -5,6 +5,7 @@ import { arrival, transitions } from "@/domain/visits";
 import { csv, type HistoryResult } from "@/domain/history";
 import { property, vendorPass } from "@/domain/property";
 import { authenticate } from "@/server/auth";
+import { showcase } from "@/server/wag-config.mjs";
 import {
   accessToken,
   connection,
@@ -56,7 +57,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/[op]
       );
       if (!session.workspace) throw new ApiError("Access removed.", 403);
       // WAG uses polling to avoid changes to shared Realtime policies.
-      if (process.env.VMS_DATABASE_URL) return json(null);
+      if (process.env.VMS_DATABASE_URL || showcase()) return json(null);
       return json({
         ...connection(),
         token: await accessToken(),

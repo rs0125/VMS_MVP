@@ -3,6 +3,7 @@ import { MapPin } from "lucide-react";
 import "@/features/visits/visitor.css";
 import { rpc, ApiError } from "@/server/supabase";
 import { gateCode } from "@/server/visitor";
+import { showcase } from "@/server/wag-config.mjs";
 import { GateArrival } from "@/features/visits/gate-arrival";
 export const metadata = { title: "Request entry" };
 export default async function Gate({ params }: PageProps<"/g/[code]">) {
@@ -36,6 +37,7 @@ export default async function Gate({ params }: PageProps<"/g/[code]">) {
             </p>
           </div>
           {gate.instructions && <p className="notice">{gate.instructions}</p>}
+          {showcase() && <p>Demo gate. Please use fictional details only.</p>}
           <GateArrival key={code} code={code} />
         </>
       ) : (

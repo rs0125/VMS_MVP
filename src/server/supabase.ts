@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { cookies } from "next/headers";
 import { origin } from "@/domain/config";
-import { checkAuthProject, runtimeDatabase } from "./wag-config.mjs";
+import { checkAuthProject, runtimeDatabase, showcase } from "./wag-config.mjs";
+import { demoIdentity } from "./showcase-auth";
 import { database } from "./wag";
 import { execute, type Group } from "./wag-operations";
 
@@ -196,20 +197,37 @@ async function verifiedStaff() {
 }
 
 export async function rpc<T>(group: Group, op: string, d: object): Promise<T> {
-  const { url, key } = connection();
   const privileged = group === "public";
-  if (process.env.VMS_DATABASE_URL) {
-    const identity = privileged ? undefined : await verifiedStaff();
+  const demo = showcase();
+  const server = demo ? null : connection();
+  if (!server || process.env.VMS_DATABASE_URL) {
+    const identity = privileged ? undefined : demo ? await demoIdentity() : await verifiedStaff();
+    if (!privileged && !identity) throw new ApiError("Sign in to continue.", 401);
     try {
+      if (demo) {
+        if (group === "account" && ["accept", "setup", "remove"].includes(op))
+          throw new ApiError("The demo uses fixed staff accounts.", 400);
+        const { demoRpc } = await import("./showcase");
+        return await demoRpc<T>(group, op, d, identity);
+      }
       return await execute<T>(database(), group, op, d, identity);
     } catch (error) {
+      if (error instanceof ApiError) throw error;
       if (error instanceof Error && "code" in error && typeof error.code === "string") {
         if (error.code === "P0001") throw operationError(error.message);
         if (/^(22|23)/.test(error.code)) throw operationError("invalid");
       }
+      if (demo)
+        console.error(
+          "Demo operation failed",
+          group,
+          op,
+          error instanceof Error ? error.name : "Unknown",
+        );
       throw new ApiError("Gate service unavailable. Retry shortly.", 503);
     }
   }
+  const { url, key } = server;
   const apiKey = privileged ? process.env.SUPABASE_SERVICE_ROLE_KEY : key;
   if (!apiKey) throw new ApiError("Gate service is not configured.", 503);
   const token = privileged ? apiKey : await accessToken();

@@ -11,7 +11,7 @@ import { SettingsNavigation, useSettingsSection } from "./settings-navigation";
 import { Team } from "./team";
 import "./settings.css";
 
-export function Settings() {
+export function Settings({ demo = false }: { demo?: boolean } = {}) {
   const { staff, refresh } = useStaff();
   const { workspace: w, email } = staff;
   const navigation = useSettingsSection();
@@ -96,7 +96,7 @@ export function Settings() {
       </div>
       <section id="team" className="stack settings-pane">
         <h2>Team</h2>
-        <Team />
+        <Team demo={demo} />
       </section>
       <section id="retention" className="card stack settings-pane">
         <h2>Record retention</h2>
@@ -151,11 +151,15 @@ export function Settings() {
           <small>Signed in as</small>
           <p>{email}</p>
         </div>
-        <Link href="/reset-password">
-          <KeyRound size={19} aria-hidden="true" />
-          Change password
-          <ChevronRight size={17} aria-hidden="true" />
-        </Link>
+        {demo ? (
+          <p>Demo accounts use fixed passwords.</p>
+        ) : (
+          <Link href="/reset-password">
+            <KeyRound size={19} aria-hidden="true" />
+            Change password
+            <ChevronRight size={17} aria-hidden="true" />
+          </Link>
+        )}
         <a href={"mailto:" + support}>
           <Mail size={19} aria-hidden="true" />
           Contact support about data deletion

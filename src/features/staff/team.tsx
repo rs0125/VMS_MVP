@@ -31,7 +31,7 @@ function Person({ person, children }: { person: Member; children?: ReactNode }) 
   );
 }
 
-export function Team() {
+export function Team({ demo = false }: { demo?: boolean } = {}) {
   const {
     data: team,
     loadError,
@@ -58,7 +58,11 @@ export function Team() {
     <>
       <div className="card stack team-invite">
         <h2>Invite staff</h2>
-        <p>Share the one-use link. Staff must verify their email within 48 hours.</p>
+        <p>
+          {demo
+            ? "Use a fictional email. Demo invitations are previews and cannot be accepted."
+            : "Share the one-use link. Staff must verify their email within 48 hours."}
+        </p>
         <form
           className="actions filters"
           onSubmit={(e) => {
@@ -140,16 +144,18 @@ export function Team() {
                   >
                     Make {m.role === "manager" ? "guard" : "manager"}
                   </button>
-                  <button
-                    disabled={busy}
-                    className="danger"
-                    onClick={() => {
-                      if (confirm("Remove access for " + m.email + "?"))
-                        void change("remove", { id: m.id });
-                    }}
-                  >
-                    Remove
-                  </button>
+                  {!demo && (
+                    <button
+                      disabled={busy}
+                      className="danger"
+                      onClick={() => {
+                        if (confirm("Remove access for " + m.email + "?"))
+                          void change("remove", { id: m.id });
+                      }}
+                    >
+                      Remove
+                    </button>
+                  )}
                 </>
               )}
             </Person>

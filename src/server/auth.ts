@@ -2,8 +2,15 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { returnPath, origin } from "@/domain/config";
 import { ApiError, accessToken, auth, saveSession } from "./supabase";
+import { demoAuth } from "./showcase-auth";
+import { showcase } from "./wag-config.mjs";
 
 export async function authenticate(op: string, d: Record<string, unknown>) {
+  if (showcase()) {
+    const result = await demoAuth(op, d);
+    if (!result) throw new ApiError("Use a valid demo staff account.", 401);
+    return result;
+  }
   const next = returnPath(d.next);
   const suffix = next === "/app" ? "" : "?next=" + encodeURIComponent(next);
   const callback = origin + "/auth/callback?next=" + encodeURIComponent(next);
