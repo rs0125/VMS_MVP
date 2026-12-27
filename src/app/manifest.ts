@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: product,
     short_name: product,
-    start_url: "/app",
+    start_url: process.env.VMS_DEMO_ONLY === "1" ? "/" : "/app",
     scope: "/",
     display: "standalone",
     background_color: "#ffffff",

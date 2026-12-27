@@ -2,9 +2,15 @@
 
 Use this path for the shared WAG PostgreSQL project. The local Supabase instructions in the README target a separate, disposable database. **Do not run Supabase CLI migrations, reset, seed, or Auth configuration against WAG.**
 
+## Hosted sample
+
+The initial Vercel project uses `VMS_DEMO_ONLY=1` for Production and Preview. The homepage runs a fictional visit and shift log entirely in the browser. Operational pages redirect to the sample. API access is disabled and retention calls perform no work. Keep database and Auth credentials out of sample environments.
+
+To activate the live pilot, complete the steps below, remove `VMS_DEMO_ONLY` from Production, set the production variables and redeploy. Keep previews in sample mode.
+
 ## Prepare the environment offline
 
-From the VMS checkout, use Node 22.13 or later and install the dependencies with `npm ci`. If `.env.vercel.local` already exists, keep that file. Otherwise run `npm run wag:prepare`. It reads only the database URL setting from the neighboring WAG Dashboard backend configuration and writes a private, Git-ignored file. It never connects to PostgreSQL. It refuses to overwrite existing credentials.
+From the VMS checkout, use Node 22.13 or later in the 22.x series and install the dependencies with `npm ci`. If `.env.vercel.local` already exists, keep that file. Otherwise run `npm run wag:prepare`. It reads only the database URL setting from the neighboring WAG Dashboard backend configuration and writes a private, Git-ignored file. It never connects to PostgreSQL. It refuses to overwrite existing credentials.
 
 The [example](../.env.vercel.example) shows the production settings. The real file stays outside the standard Next.js env filenames, so development, builds and tests on localhost do not pick up the WAG connection. Keep it private. Never upload the dashboard's environment file.
 

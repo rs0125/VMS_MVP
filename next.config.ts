@@ -10,6 +10,17 @@ const config: NextConfig = {
   poweredByHeader: false,
   logging: { incomingRequests: false },
   experimental: { cpus: 2, useTypeScriptCli: false },
+  async redirects() {
+    if (process.env.VMS_DEMO_ONLY !== "1") return [];
+    return [
+      {
+        source:
+          "/:area(app|visit|auth|setup|join|g|signup|login|forgot-password|reset-password)/:path*",
+        destination: "/#sample",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {

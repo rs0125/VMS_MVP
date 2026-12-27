@@ -113,3 +113,19 @@ it("resolves HTTPS domains by deployment, keeping the production login out of pr
   ])
     expect(() => vercelOrigin({ ...production, ...invalid })).toThrow();
 });
+
+it("serves the hosted sample without credentials or retention writes", async () => {
+  const demo = {
+    VERCEL_ENV: "production",
+    VERCEL_PROJECT_PRODUCTION_URL: "demo.example.org",
+    VMS_DEMO_ONLY: "1",
+  };
+  expect(vercelOrigin(demo)).toBe("https://demo.example.org");
+  expect(() => vercelOrigin({ ...production, ...demo })).toThrow(/credentials/);
+  vi.stubEnv("VMS_DEMO_ONLY", "1");
+  await expect(rpc("account", "session", {})).rejects.toMatchObject({ status: 503 });
+  const response = await GET(new Request(origin + "/api/cron/retention"));
+  expect(response.status).toBe(204);
+  expect(db).not.toHaveBeenCalled();
+  expect(fetcher).not.toHaveBeenCalled();
+});

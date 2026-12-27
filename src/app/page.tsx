@@ -32,8 +32,14 @@ const faq = [
 
 export default async function Home() {
   const jar = await cookies();
-  const signedIn = jar.has("gr-access") || jar.has("gr-refresh");
-  const cta = (
+  const sample = process.env.VMS_DEMO_ONLY === "1";
+  const signedIn = !sample && (jar.has("gr-access") || jar.has("gr-refresh"));
+  const cta = sample ? (
+    <a className="button" href="#sample">
+      Try the demo
+      <ArrowRight size={17} aria-hidden="true" />
+    </a>
+  ) : (
     <Link className="button" href={signedIn ? "/app" : "/signup"}>
       {signedIn ? "Open dashboard" : "Set up my gate"}
       <ArrowRight size={17} aria-hidden="true" />
@@ -46,7 +52,7 @@ export default async function Home() {
           <Brand />
           <Navigation />
           <div className="home-access">
-            {!signedIn && <Link href="/login">Sign in</Link>}
+            {!sample && !signedIn && <Link href="/login">Sign in</Link>}
             {cta}
           </div>
         </div>
@@ -61,9 +67,9 @@ export default async function Home() {
             </p>
             <div className="hero-actions">
               {cta}
-              <a className="demo-link" href="#sample">
+              <a className="demo-link" href={sample ? "#log" : "#sample"}>
                 <CirclePlay size={21} strokeWidth={1.8} aria-hidden="true" />
-                See a sample visit
+                {sample ? "View shift log" : "See a sample visit"}
               </a>
             </div>
           </div>
@@ -103,7 +109,13 @@ export default async function Home() {
         </section>
         <section className="wrap final-cta">
           <div>
-            <h2>{signedIn ? "Back to your gate" : "Ready to set up your gate?"}</h2>
+            <h2>
+              {sample
+                ? "Try a visit from start to finish"
+                : signedIn
+                  ? "Back to your gate"
+                  : "Ready to set up your gate?"}
+            </h2>
             {cta}
           </div>
           <Image

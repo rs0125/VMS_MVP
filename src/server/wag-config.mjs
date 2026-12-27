@@ -36,6 +36,16 @@ export function vercelOrigin(env) {
   const url = URL.parse(origin);
   if (!url || url.origin !== origin || url.protocol !== "https:")
     throw Error("Vercel requires an HTTPS site origin with no trailing slash.");
+  if (env.VMS_DEMO_ONLY === "1") {
+    if (
+      env.VMS_DATABASE_URL ||
+      env.SUPABASE_URL ||
+      env.SUPABASE_ANON_KEY ||
+      env.SUPABASE_SERVICE_ROLE_KEY
+    )
+      throw Error("Remove database and Auth credentials from the sample deployment.");
+    return origin;
+  }
   if (production) {
     const database = runtimeDatabase(env.VMS_DATABASE_URL);
     checkAuthProject(database, env.SUPABASE_URL);

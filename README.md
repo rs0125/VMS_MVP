@@ -6,7 +6,7 @@ A mobile-first pilot for one staffed gate per workspace. Visitors request entry 
 
 ## Quick start
 
-Use Node.js 22.13 or later and npm. The homepage and its interactive delivery example run without a database.
+Use Node.js 22.x (22.13 or later) and npm. The homepage and its interactive delivery example run without a database.
 
 ```sh
 npm ci

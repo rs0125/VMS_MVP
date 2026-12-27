@@ -70,6 +70,8 @@ function isPublicKey(key: string) {
   }
 }
 export function connection() {
+  if (process.env.VMS_DEMO_ONLY === "1")
+    throw new ApiError("Staff access is unavailable in the sample.", 503);
   const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
   const key = process.env.SUPABASE_ANON_KEY;
   if (
