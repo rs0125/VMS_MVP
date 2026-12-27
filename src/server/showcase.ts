@@ -1,5 +1,5 @@
 import { PGlite, type Transaction } from "@electric-sql/pglite";
-import { get, put, BlobPreconditionFailedError } from "@vercel/blob";
+import { get, head, put, BlobPreconditionFailedError } from "@vercel/blob";
 import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import type { Group } from "./wag-operations";
@@ -165,7 +165,12 @@ export async function demoRpc<T>(
     throw error;
   }));
   for (let attempt = 0; ; attempt++) {
-    const source = await get(file, { access: "private", useCache: false });
+    // Compressed responses can carry a weak ETag that Blob rejects on write.
+    const source = await get(file, {
+      access: "private",
+      useCache: false,
+      headers: { "Accept-Encoding": "identity" },
+    });
     if (!source && !(user && group === "account" && op === "session"))
       throw Error("Uninitialized demo");
     if (source && (source.statusCode !== 200 || !source.blob.etag || source.blob.size > 2_000_000))
@@ -181,14 +186,21 @@ export async function demoRpc<T>(
       return { value, body };
     });
     if (!result.body) return result.value;
+    let version = source?.blob.etag;
+    if (version?.startsWith("W/")) {
+      const { etag } = await head(file);
+      if (version !== "W/" + etag) {
+        if (attempt >= 2) throw Error("Demo changed during update");
+        continue;
+      }
+      version = etag;
+    }
     try {
       await put(file, result.body, {
         access: "private",
         contentType: "application/json",
         addRandomSuffix: false,
-        ...(source
-          ? { allowOverwrite: true, ifMatch: source.blob.etag }
-          : { allowOverwrite: false }),
+        ...(version ? { allowOverwrite: true, ifMatch: version } : { allowOverwrite: false }),
       });
       return result.value;
     } catch (error) {

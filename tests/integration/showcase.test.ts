@@ -22,14 +22,20 @@ vi.mock("@vercel/blob", () => {
   class BlobPreconditionFailedError extends Error {}
   return {
     BlobPreconditionFailedError,
-    get: async () =>
-      storage.body
+    head: async () => ({ etag: String(storage.version) }),
+    get: async (_path: string, options: { headers: Record<string, string> }) => {
+      expect(options.headers["Accept-Encoding"]).toBe("identity");
+      return storage.body
         ? {
             stream: new Response(storage.body).body,
             statusCode: 200,
-            blob: { etag: String(storage.version), size: storage.body.length },
+            blob: {
+              etag: (storage.conflict ? "W/" : "") + storage.version,
+              size: storage.body.length,
+            },
           }
-        : null,
+        : null;
+    },
     put: async (file: string, body: string, options: { ifMatch?: string; access: string }) => {
       expect(file).toMatch(/^VMS_MVP\//);
       expect(options.access).toBe("private");
