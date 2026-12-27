@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   QrCode,
   Send,
@@ -76,32 +76,35 @@ export default function Demo() {
     return () => window.removeEventListener("hashchange", scan);
   }, []);
 
-  function reveal(step: number) {
-    setStep(step);
-    requestAnimationFrame(() => {
-      if (panel.current && panel.current.getBoundingClientRect().top < 0)
-        panel.current.scrollIntoView({ block: "start" });
-      heading.current?.focus({ preventScroll: true });
-    });
-  }
+  // Focus the new step before it can receive input. A later animation frame
+  // can steal focus after the visitor has already selected a field.
+  const previousStep = useRef(step);
+  useLayoutEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    if (panel.current && panel.current.getBoundingClientRect().top < 0)
+      panel.current.scrollIntoView({ block: "start" });
+    heading.current?.focus({ preventScroll: true });
+  }, [step]);
+
   function go(next: number, result: Outcome = "checked_out") {
     setError("");
     if (next > 0 && !property.trim()) {
       setEdit(true);
       setError("Enter a property name for the sample sign.");
-      return reveal(0);
+      return setStep(0);
     }
     if (next > 1) {
       const parsed = arrival.safeParse(visitor);
       if (!parsed.success) {
         setError(parsed.error.issues[0].message);
-        return reveal(1);
+        return setStep(1);
       }
       setVisitor(parsed.data);
     }
     setEdit(false);
     setOutcome(result);
-    reveal(next);
+    setStep(next);
   }
   function reset() {
     setProperty(defaults.property);

@@ -72,10 +72,16 @@ test("the sample handles long instructions without hiding the status or losing t
   await page.goto("/#sample");
   const steps = page.getByRole("list", { name: "Sample visit steps" });
   await steps.getByRole("button", { name: "Check-in" }).click();
-  await page.getByLabel("Full name").fill("A".repeat(100));
+  await expect(page.getByRole("heading", { name: "Check in at the gate" })).toBeFocused();
+  const name = page.getByLabel("Full name");
+  await name.fill("A".repeat(100));
+  await expect(name).toHaveValue("A".repeat(100));
   await page.getByRole("button", { name: "Request entry" }).click();
+  await expect(page.getByRole("heading", { name: "Review the request" })).toBeFocused();
   const message = "B".repeat(160);
-  await page.getByLabel("Driver instructions").fill(message);
+  const instructions = page.getByLabel("Driver instructions");
+  await instructions.fill(message);
+  await expect(instructions).toHaveValue(message);
   await page.getByRole("button", { name: "Approve delivery" }).click();
   await expect(page.getByText(message)).toBeVisible();
   await expect(page.getByText("Wait for the guard before entering.")).toBeVisible();
